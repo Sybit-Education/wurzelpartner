@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MarkdownContent from '@/components/common/MarkdownContent.vue'
 import type { TreeInfo } from '@/models/treeInfo'
 import { TreeInfoService } from '@/services/treeInfoService'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -66,9 +67,10 @@ const imageUrl = computed((): string => {
           :alt="tree.name"
           class="mt-4 md:max-w-md h-full rounded-lg shadow-lg w-auto md:float-left md:mb-8"
         />
-        <p class="mt-10 text-justify text-xl whitespace-pre-line text-secondary md:mt-2">
-          {{ tree.description }}
-        </p>
+        <MarkdownContent
+          :content="tree.description ?? ''"
+          class="mt-10 text-justify text-xl text-secondary md:mt-2"
+        />
       </div>
     </div>
   </div>
