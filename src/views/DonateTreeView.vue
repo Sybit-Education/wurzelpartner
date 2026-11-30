@@ -7,7 +7,7 @@ const treeTypes = [
   { name: 'Buche', price: 35 },
 ]
 
-const selectedTreePrice = ref(treeTypes[0].price)
+const selectedTreePrice = ref(treeTypes[1].price)
 const quantity = ref<number | ''>(1)
 
 const treeCount = computed(() => Math.max(1, Math.floor(Number(quantity.value) || 1)))
