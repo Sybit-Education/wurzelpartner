@@ -174,23 +174,19 @@ async function createTree() {
 
 <template>
   <div class="page-section form-stack mx-auto w-full max-w-2xl">
+    <h1 class="page-heading">Baum pflanzen</h1>
     <div>
-      <label for="message" class="mb-1 block font-medium">Nachricht</label>
-      <input
-        id="message"
-        v-model="message"
-        type="text"
-        class="w-full rounded border border-gray-300 px-3 py-2"
-      />
+      <label for="message" class="form-label">Nachricht</label>
+      <input id="message" v-model="message" type="text" class="form-input" />
     </div>
 
     <div>
-      <label for="location" class="mb-1 block font-medium">Location</label>
+      <label for="location" class="form-label">Location</label>
       <select
         id="location"
         name="location"
         v-model="selectedLocation"
-        class="cursor-pointer w-full rounded border border-gray-300 px-3 py-2"
+        class="form-input cursor-pointer"
       >
         <option value="" disabled>-- Bitte wählen --</option>
         <option v-for="location in locations" :key="location.id ?? location.name" :value="location">
@@ -200,13 +196,8 @@ async function createTree() {
     </div>
 
     <div>
-      <label for="tree" class="mb-1 block font-medium">Baumart</label>
-      <select
-        id="tree"
-        name="tree"
-        v-model="selectedTree"
-        class="cursor-pointer w-full rounded border border-gray-300 px-3 py-2"
-      >
+      <label for="tree" class="form-label">Baumart</label>
+      <select id="tree" name="tree" v-model="selectedTree" class="form-input cursor-pointer">
         <option value="" disabled>-- Bitte wählen --</option>
         <option v-for="tree in trees" :key="tree.id ?? tree.name" :value="tree">
           {{ tree.name }}
@@ -215,21 +206,15 @@ async function createTree() {
     </div>
 
     <div>
-      <label for="amount" class="mb-1 block font-medium">Anzahl der Bäume</label>
-      <input
-        id="amount"
-        v-model.number="amount"
-        type="number"
-        min="1"
-        class="w-full rounded border border-gray-300 px-3 py-2"
-      />
+      <label for="amount" class="form-label">Anzahl der Bäume</label>
+      <input id="amount" v-model.number="amount" type="number" min="1" class="form-input" />
     </div>
 
     <div class="flex items-center gap-2 pt-2">
       <button
         type="button"
         @click="createTree"
-        class="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
+        class="nav-action nav-action-primary px-4 py-2 disabled:opacity-50"
       >
         Speichern
       </button>

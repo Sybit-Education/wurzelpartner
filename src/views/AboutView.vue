@@ -1,6 +1,8 @@
 <template>
   <article class="page-section reading-page">
-    <h1>Über uns</h1>
+    <header class="reading-header">
+      <h1 class="page-heading">Über uns</h1>
+    </header>
     <p>
       Das Berufsschulzentrum Radolfzell hat im Schuljahr 2025/26 das Umweltprojekt „Wurzelpartner“
       ins Leben gerufen. Ziel des Projekts ist es, einen nachhaltigen Beitrag zum Umwelt- und

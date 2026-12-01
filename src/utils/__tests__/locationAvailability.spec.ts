@@ -22,12 +22,12 @@ describe('isPlantingPlaceAvailable', () => {
     expect(isPlantingPlaceAvailable(location('Schulhof Nord'), new Set())).toBe(false)
   })
 
-  it('does not make a location available without valid coordinates', () => {
+  it('keeps locations without coordinates available outside the map', () => {
     expect(
       isPlantingPlaceAvailable(
         { ...location('Schulhof Nord', 5), geoLocation: 'not-coordinates' },
         new Set(),
       ),
-    ).toBe(false)
+    ).toBe(true)
   })
 })

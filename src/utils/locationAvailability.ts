@@ -29,7 +29,6 @@ export function isPlantingPlaceAvailable(
   return (
     location.id !== undefined &&
     location.id !== null &&
-    hasValidPlantingCoordinates(location) &&
     !plantedLocationIds.has(String(location.id))
   )
 }
