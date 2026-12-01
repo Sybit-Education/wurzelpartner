@@ -7,18 +7,17 @@ und Oberflächen sind die hier beschriebenen semantischen Klassen zu bevorzugen.
 
 ## Seitenlayout und Abstände
 
-| Klasse                                                | Verwendung                                                                                                    |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `page-shell`                                          | Zentriert Navigation, Hauptbereich und Footer mit gleicher maximaler Breite und responsivem Seitenrand.       |
-| `page-shell--full`                                    | Hebt die maximale Breite und den Seitenrand der `page-shell` auf; für die randbreite Kartenansicht verwenden. |
-| `page-section`                                        | Vertikaler Abstand einer Seite innerhalb der Shell.                                                           |
-| `px-page-gutter`                                      | Horizontaler Seitenrand, wenn eine eigene Shell benötigt wird.                                                |
-| `py-page-section`                                     | Vertikaler Seitenabstand; entspricht dem Abstand von `page-section`.                                          |
-| `gap-section-gap`, `mb-section-gap`, `mt-section-gap` | Responsiver Abstand zwischen größeren Abschnitten.                                                            |
-| `p-surface`                                           | Responsiver Innenabstand für Karten und andere Oberflächen.                                                   |
-| `form-stack`                                          | Vertikaler Abstand zwischen direkten Formularelementen: `1rem`, ab `md` `1.5rem`.                             |
-| `page-heading`                                        | Einheitliche responsive Überschrift für reguläre Seiten.                                                      |
-| `footer-heading`                                      | Kompakte Überschrift für Navigationsgruppen im Footer.                                                        |
+| Klasse                                                | Verwendung                                                                                              |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `page-shell`                                          | Zentriert Navigation, Hauptbereich und Footer mit gleicher maximaler Breite und responsivem Seitenrand. |
+| `page-section`                                        | Vertikaler Abstand einer Seite innerhalb der Shell.                                                     |
+| `px-page-gutter`                                      | Horizontaler Seitenrand, wenn eine eigene Shell benötigt wird.                                          |
+| `py-page-section`                                     | Vertikaler Seitenabstand; entspricht dem Abstand von `page-section`.                                    |
+| `gap-section-gap`, `mb-section-gap`, `mt-section-gap` | Responsiver Abstand zwischen größeren Abschnitten.                                                      |
+| `p-surface`                                           | Responsiver Innenabstand für Karten und andere Oberflächen.                                             |
+| `form-stack`                                          | Vertikaler Abstand zwischen direkten Formularelementen: `1rem`, ab `md` `1.5rem`.                       |
+| `page-heading`                                        | Einheitliche responsive Überschrift für reguläre Seiten.                                                |
+| `footer-heading`                                      | Kompakte Überschrift für Navigationsgruppen im Footer.                                                  |
 
 Der Hauptbereich in [`App.vue`](../src/App.vue) besitzt bereits `page-shell`.
 Eine normale View soll deshalb keinen weiteren `container` oder zusätzlichen

@@ -222,10 +222,6 @@
     @apply mx-auto w-full max-w-[96rem] px-page-gutter;
   }
 
-  .page-shell--full {
-    @apply max-w-none px-0;
-  }
-
   .page-section {
     @apply py-page-section;
   }

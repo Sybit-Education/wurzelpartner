@@ -53,12 +53,16 @@ describe('app shell width', () => {
     app.unmount()
   })
 
-  it('allows the map view to use the full available width', async () => {
+  it('uses the same shell for the map as every other view', async () => {
     const { app, root } = await mountAt('/map')
     const main = root.querySelector('main')
+    const header = root.querySelector('header .page-shell')
+    const footer = root.querySelector('footer .page-shell')
 
-    expect(main?.classList.contains('page-shell')).toBe(true)
-    expect(main?.classList.contains('page-shell--full')).toBe(true)
+    expect([header, main, footer].every((shell) => shell?.classList.contains('page-shell'))).toBe(
+      true,
+    )
+    expect(main?.classList.contains('page-shell--full')).toBe(false)
     app.unmount()
   })
 })
