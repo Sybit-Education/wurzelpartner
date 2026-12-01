@@ -61,7 +61,7 @@ const imageUrl = computed((): string => {
     </div>
 
     <div v-else-if="tree">
-      <h1 class="mb-8 text-4xl font-bold text-heading md:mb-4">Über {{ tree.name }}</h1>
+      <h1 class="page-heading mb-8 text-heading md:mb-4">Über {{ tree.name }}</h1>
 
       <div class="space-x-8">
         <img
