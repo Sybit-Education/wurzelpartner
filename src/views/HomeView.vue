@@ -68,20 +68,20 @@ onMounted(async () => {
   </div>
 
   <section
-    class="mb-section-gap overflow-hidden rounded-lg border border-[#dce5d8] bg-[#f3f7ef] px-5 py-7 dark:border-[#303d33] dark:bg-[#141c16] sm:px-7 md:px-9 md:py-9"
+    class="mb-section-gap overflow-hidden rounded-lg border border-field-border bg-hover-surface px-5 py-7 sm:px-7 md:px-9 md:py-9"
     aria-labelledby="latest-plantings-heading"
   >
     <header class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <p
-          class="mb-2 mt-0 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#326b45] dark:text-[#b5ddb5]"
+          class="mb-2 mt-0 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-brand-foreground"
         >
-          <span class="h-px w-8 bg-[#326b45] dark:bg-[#b5ddb5]" aria-hidden="true"></span>
+          <span class="h-px w-8 bg-brand-500" aria-hidden="true"></span>
           Aktuell gepflanzt
         </p>
         <h2
           id="latest-plantings-heading"
-          class="m-0 text-[clamp(1.65rem,4vw,2.35rem)] text-[#20342a] dark:text-[#f4f7f4]"
+          class="m-0 text-3xl font-semibold text-heading sm:text-4xl"
         >
           Neuste Pflanzungen
         </h2>
@@ -89,7 +89,7 @@ onMounted(async () => {
       <RouterLink
         v-if="!loadingPlantings"
         :to="{ name: 'plantings' }"
-        class="group inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-[#cdddc7] bg-white/70 px-4 py-2 text-sm font-bold text-[#326b45] no-underline transition-colors hover:bg-[#326b45] hover:text-white dark:border-[#455848] dark:bg-[#1c281f] dark:text-[#b5ddb5] dark:hover:bg-[#76c58f] dark:hover:text-[#132017]"
+        class="group inline-flex min-h-11 items-center gap-2 self-start rounded-lg border border-field-border bg-raised px-4 py-2 text-sm font-bold text-brand-foreground no-underline transition-colors hover:bg-hover-surface"
       >
         Alle Pflanzungen
         <svg
@@ -113,13 +113,13 @@ onMounted(async () => {
       <div
         v-for="index in 3"
         :key="index"
-        class="h-52 animate-pulse rounded-lg border border-[#dce5d8] bg-white/70 dark:border-[#303d33] dark:bg-[#1c281f]"
+        class="h-52 animate-pulse rounded-lg border border-field-border bg-raised"
       ></div>
     </div>
 
     <div
       v-else-if="plantingError"
-      class="rounded-lg border border-white bg-white px-5 py-6 text-[#637267] dark:border-green-900/60 dark:bg-[#1c281f] dark:text-[#c6d1c7]"
+      class="rounded-lg border border-field-border bg-raised p-surface text-secondary"
       role="alert"
     >
       {{ plantingError }}
@@ -127,7 +127,7 @@ onMounted(async () => {
 
     <div
       v-else-if="latestPlantings.length === 0"
-      class="rounded-lg border border-dashed border-[#b9cbb6] px-5 py-10 text-center text-[#637267] dark:border-[#455848] dark:text-[#c6d1c7]"
+      class="rounded-lg border border-dashed border-field-border px-5 py-10 text-center text-muted"
     >
       Noch keine Pflanzungen vorhanden.
     </div>
@@ -136,39 +136,39 @@ onMounted(async () => {
       <li
         v-for="(planting, index) in latestPlantings"
         :key="planting.id"
-        class="group relative flex min-h-52 flex-col overflow-hidden rounded-lg border border-[#dce5d8] bg-[#fffefa] p-5 shadow-[0_12px_30px_rgb(34_58_39/6%)] transition-transform duration-200 hover:-translate-y-1 dark:border-[#303d33] dark:bg-[#1c281f] dark:shadow-none"
+        class="group relative flex min-h-52 flex-col overflow-hidden rounded-lg border border-field-border bg-raised p-surface shadow-md transition-transform duration-200 hover:-translate-y-1"
         :class="{ 'lg:col-span-1': true }"
       >
         <div
-          class="absolute inset-y-0 left-0 w-1 bg-[#326b45] opacity-70 transition-opacity group-hover:opacity-100 dark:bg-[#76c58f]"
+          class="absolute inset-y-0 left-0 w-1 bg-brand-500 opacity-70 transition-opacity group-hover:opacity-100"
           aria-hidden="true"
         ></div>
 
         <div class="flex items-start justify-between gap-3">
           <div class="flex min-w-0 items-center gap-3">
             <span
-              class="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#cdddc7] bg-[#edf5e9] text-sm font-bold text-[#326b45] dark:border-[#455848] dark:bg-[#243527] dark:text-[#b5ddb5]"
+              class="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-field-border bg-hover-surface text-sm font-bold text-brand-foreground"
               aria-hidden="true"
             >
               {{ getInitials(planting) }}
             </span>
             <div class="min-w-0">
               <p
-                class="m-0 truncate text-sm font-bold text-[#20342a] dark:text-[#f4f7f4]"
+                class="m-0 truncate text-sm font-bold text-heading"
                 :title="getAccountNames(planting)"
               >
                 {{ getAccountNames(planting) }}
               </p>
               <p
                 v-if="formatPlantingDate(planting.created_at)"
-                class="m-0 mt-1 text-xs text-[#637267] dark:text-[#c6d1c7]"
+                class="m-0 mt-1 text-xs text-muted"
               >
                 {{ formatPlantingDate(planting.created_at) }}
               </p>
             </div>
           </div>
           <span
-            class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#326b45] text-white dark:bg-[#76c58f] dark:text-[#132017]"
+            class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-500 text-white"
             :aria-label="`${planting.amount} gepflanzte ${planting.amount === 1 ? 'Baum' : 'Bäume'}`"
           >
             <svg
@@ -189,17 +189,17 @@ onMounted(async () => {
         </div>
 
         <div class="mt-6">
-          <p class="m-0 text-[1.7rem] font-bold leading-none text-[#326b45] dark:text-[#b5ddb5]">
+          <p class="m-0 text-[1.7rem] font-bold leading-none text-brand-foreground">
             {{ planting.amount }}
           </p>
-          <p class="m-0 mt-1 text-sm font-semibold text-[#20342a] dark:text-[#f4f7f4]">
+          <p class="m-0 mt-1 text-sm font-semibold text-heading">
             {{ planting.amount === 1 ? 'Baum gepflanzt' : 'Bäume gepflanzt' }}
           </p>
         </div>
 
         <p
           v-if="planting.message"
-          class="mt-auto mb-0 pt-5 text-sm leading-[1.5] text-[#637267] dark:text-[#c6d1c7]"
+          class="mt-auto mb-0 pt-5 text-sm leading-[1.5] text-secondary"
         >
           „{{ planting.message }}“
         </p>

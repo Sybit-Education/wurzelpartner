@@ -123,7 +123,7 @@ onMounted(async () => {
     <header class="mb-section-gap">
       <RouterLink
         :to="{ name: 'home' }"
-        class="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#326b45] no-underline hover:text-[#20342a] dark:text-[#b5ddb5] dark:hover:text-white"
+        class="mb-5 inline-flex items-center gap-2 text-sm font-bold text-brand-foreground no-underline hover:text-heading"
       >
         <svg
           class="h-4 w-4"
@@ -139,15 +139,15 @@ onMounted(async () => {
       </RouterLink>
 
       <p
-        class="mb-2 mt-0 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#326b45] dark:text-[#b5ddb5]"
+        class="mb-2 mt-0 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-brand-foreground"
       >
-        <span class="h-px w-8 bg-[#326b45] dark:bg-[#b5ddb5]" aria-hidden="true"></span>
+        <span class="h-px w-8 bg-brand-500" aria-hidden="true"></span>
         Gemeinschaftsprojekt
       </p>
-      <h1 class="m-0 text-[clamp(2rem,6vw,3.5rem)] text-[#20342a] dark:text-[#f4f7f4]">
+      <h1 class="m-0 text-3xl font-bold text-heading sm:text-4xl">
         Pflanzungen
       </h1>
-      <p class="mb-0 mt-4 max-w-2xl text-base leading-relaxed text-[#637267] dark:text-[#c6d1c7]">
+      <p class="mb-0 mt-4 max-w-2xl text-base leading-relaxed text-secondary">
         Entdecke alle aktuellen Einträge und die Menschen, die gemeinsam mit Wurzelpartner eine
         grüneren Zukunft gestalten.
       </p>
@@ -155,50 +155,50 @@ onMounted(async () => {
 
     <section class="mb-section-gap grid gap-3 sm:grid-cols-3" aria-label="Pflanzungsübersicht">
       <div
-        class="rounded-lg border border-[#dce5d8] bg-[#f3f7ef] px-5 py-4 dark:border-[#303d33] dark:bg-[#141c16]"
+        class="rounded-lg border border-field-border bg-hover-surface px-5 py-4"
       >
         <p
-          class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-[#637267] dark:text-[#c6d1c7]"
+          class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-muted"
         >
           Gepflanzt
         </p>
-        <p class="m-0 mt-1 text-3xl font-bold text-[#326b45] dark:text-[#b5ddb5]">
+        <p class="m-0 mt-1 text-3xl font-bold text-brand-foreground">
           {{ loading ? '–' : totalTrees }}
         </p>
       </div>
       <div
-        class="rounded-lg border border-[#dce5d8] bg-[#f3f7ef] px-5 py-4 dark:border-[#303d33] dark:bg-[#141c16]"
+        class="rounded-lg border border-field-border bg-hover-surface px-5 py-4"
       >
         <p
-          class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-[#637267] dark:text-[#c6d1c7]"
+          class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-muted"
         >
           Einträge
         </p>
-        <p class="m-0 mt-1 text-3xl font-bold text-[#326b45] dark:text-[#b5ddb5]">
+        <p class="m-0 mt-1 text-3xl font-bold text-brand-foreground">
           {{ loading ? '–' : plantings.length }}
         </p>
       </div>
       <div
-        class="rounded-lg border border-[#dce5d8] bg-[#f3f7ef] px-5 py-4 dark:border-[#303d33] dark:bg-[#141c16]"
+        class="rounded-lg border border-field-border bg-hover-surface px-5 py-4"
       >
         <p
-          class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-[#637267] dark:text-[#c6d1c7]"
+          class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-muted"
         >
           Aktiv
         </p>
-        <p class="m-0 mt-1 text-lg font-bold text-[#20342a] dark:text-[#f4f7f4]">
+        <p class="m-0 mt-1 text-lg font-bold text-heading">
           {{ loading ? 'Wird geladen…' : 'Gemeinsam wachsen' }}
         </p>
       </div>
     </section>
 
     <div
-      class="mb-5 flex flex-col gap-3 rounded-lg border border-[#dce5d8] bg-[#fffefa] p-3 dark:border-[#303d33] dark:bg-[#1c281f] sm:flex-row sm:items-center"
+      class="mb-5 flex flex-col gap-3 rounded-lg border border-field-border bg-raised p-3 sm:flex-row sm:items-center"
     >
       <label for="planting-search" class="sr-only">Pflanzungen durchsuchen</label>
       <div class="relative flex-1">
         <svg
-          class="pointer-events-none absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-[#637267] dark:text-[#c6d1c7]"
+          class="pointer-events-none absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-muted"
           viewBox="0 0 20 20"
           fill="none"
           stroke="currentColor"
@@ -213,15 +213,15 @@ onMounted(async () => {
           v-model="searchQuery"
           type="search"
           placeholder="Nach Name oder Nachricht suchen"
-          class="min-h-11 w-full rounded-md border border-[#dce5d8] bg-white py-2 pr-4 pl-10 text-sm text-[#20342a] outline-none placeholder:text-[#839087] focus:border-[#326b45] focus:ring-3 focus:ring-[#326b45]/15 dark:border-[#455848] dark:bg-[#141c16] dark:text-[#f4f7f4] dark:focus:border-[#b5ddb5]"
+          class="form-input min-h-11 pl-10"
         />
       </div>
-      <p class="m-0 px-2 text-sm text-[#637267] dark:text-[#c6d1c7]" aria-live="polite">
+      <p class="m-0 px-2 text-sm text-muted" aria-live="polite">
         {{ filteredPlantings.length }} {{ filteredPlantings.length === 1 ? 'Eintrag' : 'Einträge' }}
       </p>
       <button
         type="button"
-        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#cdddc7] bg-[#f3f7ef] px-4 text-sm font-bold text-[#326b45] transition-colors hover:bg-[#e6f0e1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#326b45] dark:border-[#455848] dark:bg-[#243527] dark:text-[#b5ddb5] dark:hover:bg-[#304432]"
+        class="nav-action nav-action-secondary inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
         :aria-expanded="filtersOpen"
         aria-controls="planting-filters"
         @click="filtersOpen = !filtersOpen"
@@ -239,7 +239,7 @@ onMounted(async () => {
         Filtern
         <span
           v-if="activeFilterCount"
-          class="grid h-5 min-w-5 place-items-center rounded-full bg-[#326b45] px-1 text-xs text-white dark:bg-[#76c58f] dark:text-[#132017]"
+          class="grid h-5 min-w-5 place-items-center rounded-full bg-brand-500 px-1 text-xs text-white"
         >
           {{ activeFilterCount }}
         </span>
@@ -249,31 +249,31 @@ onMounted(async () => {
     <div
       v-if="filtersOpen"
       id="planting-filters"
-      class="mb-5 grid gap-4 rounded-lg border border-[#dce5d8] bg-[#f3f7ef] p-4 dark:border-[#303d33] dark:bg-[#141c16] sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]"
+      class="mb-5 grid gap-4 rounded-lg border border-field-border bg-hover-surface p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]"
     >
-      <label class="grid gap-1.5 text-sm font-semibold text-[#20342a] dark:text-[#f4f7f4]">
+      <label class="grid gap-1.5 text-sm font-semibold text-heading">
         Von
         <input
           v-model="startDate"
           type="date"
           :max="endDate || undefined"
-          class="min-h-11 rounded-md border border-[#cdddc7] bg-white px-3 text-sm font-normal text-[#20342a] focus:border-[#326b45] focus:outline-none focus:ring-3 focus:ring-[#326b45]/15 dark:border-[#455848] dark:bg-[#1c281f] dark:text-[#f4f7f4]"
+          class="form-input min-h-11 px-3 font-normal"
         />
       </label>
-      <label class="grid gap-1.5 text-sm font-semibold text-[#20342a] dark:text-[#f4f7f4]">
+      <label class="grid gap-1.5 text-sm font-semibold text-heading">
         Bis
         <input
           v-model="endDate"
           type="date"
           :min="startDate || undefined"
-          class="min-h-11 rounded-md border border-[#cdddc7] bg-white px-3 text-sm font-normal text-[#20342a] focus:border-[#326b45] focus:outline-none focus:ring-3 focus:ring-[#326b45]/15 dark:border-[#455848] dark:bg-[#1c281f] dark:text-[#f4f7f4]"
+          class="form-input min-h-11 px-3 font-normal"
         />
       </label>
-      <label class="grid gap-1.5 text-sm font-semibold text-[#20342a] dark:text-[#f4f7f4]">
+      <label class="grid gap-1.5 text-sm font-semibold text-heading">
         Baumart
         <select
           v-model="selectedTree"
-          class="min-h-11 rounded-md border border-[#cdddc7] bg-white px-3 text-sm font-normal text-[#20342a] focus:border-[#326b45] focus:outline-none focus:ring-3 focus:ring-[#326b45]/15 dark:border-[#455848] dark:bg-[#1c281f] dark:text-[#f4f7f4]"
+          class="form-input min-h-11 px-3 font-normal"
         >
           <option value="">Alle Baumarten</option>
           <option v-for="treeName in treeSpecies" :key="treeName" :value="treeName">
@@ -283,7 +283,7 @@ onMounted(async () => {
       </label>
       <button
         type="button"
-        class="min-h-11 self-end rounded-md px-3 text-sm font-semibold text-[#326b45] underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#b5ddb5]"
+        class="min-h-11 self-end rounded-lg px-3 text-sm font-semibold text-brand-foreground underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
         :disabled="activeFilterCount === 0"
         @click="clearFilters"
       >
@@ -299,13 +299,13 @@ onMounted(async () => {
       <div
         v-for="index in 6"
         :key="index"
-        class="h-64 animate-pulse rounded-lg border border-[#dce5d8] bg-[#f3f7ef] dark:border-[#303d33] dark:bg-[#141c16]"
+        class="h-64 animate-pulse rounded-lg border border-field-border bg-hover-surface"
       ></div>
     </div>
 
     <div
       v-else-if="errorMessage"
-      class="rounded-lg border border-red-200 bg-red-50 px-5 py-6 text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300"
+      class="rounded-lg border border-field-border bg-raised p-surface text-error-foreground"
       role="alert"
     >
       {{ errorMessage }}
@@ -313,7 +313,7 @@ onMounted(async () => {
 
     <div
       v-else-if="filteredPlantings.length === 0"
-      class="rounded-lg border border-dashed border-[#b9cbb6] px-5 py-12 text-center text-[#637267] dark:border-[#455848] dark:text-[#c6d1c7]"
+      class="rounded-lg border border-dashed border-field-border px-5 py-12 text-center text-muted"
     >
       Keine Pflanzungen gefunden.
     </div>
@@ -322,61 +322,61 @@ onMounted(async () => {
       <li
         v-for="(planting, index) in filteredPlantings"
         :key="planting.id"
-        class="group flex min-h-64 flex-col rounded-lg border border-[#dce5d8] bg-[#fffefa] p-5 shadow-[0_12px_30px_rgb(34_58_39/6%)] transition-transform duration-200 hover:-translate-y-1 dark:border-[#303d33] dark:bg-[#1c281f] dark:shadow-none"
+        class="group flex min-h-64 flex-col rounded-lg border border-field-border bg-raised p-surface shadow-md transition-transform duration-200 hover:-translate-y-1"
       >
         <div class="flex items-start justify-between gap-3">
           <div class="flex min-w-0 items-center gap-3">
             <span
-              class="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-[#cdddc7] bg-[#edf5e9] text-sm font-bold text-[#326b45] dark:border-[#455848] dark:bg-[#243527] dark:text-[#b5ddb5]"
+              class="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-field-border bg-hover-surface text-sm font-bold text-brand-foreground"
               aria-hidden="true"
             >
               {{ getInitials(planting) }}
             </span>
             <div class="min-w-0">
               <p
-                class="m-0 truncate text-sm font-bold text-[#20342a] dark:text-[#f4f7f4]"
+                class="m-0 truncate text-sm font-bold text-heading"
                 :title="getAccountNames(planting)"
               >
                 {{ getAccountNames(planting) }}
               </p>
-              <p class="m-0 mt-1 text-xs text-[#637267] dark:text-[#c6d1c7]">
+              <p class="m-0 mt-1 text-xs text-muted">
                 {{ formatPlantingDate(planting.created_at) }}
               </p>
             </div>
           </div>
           <span
-            class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#edf5e9] text-[#326b45] dark:bg-[#243527] dark:text-[#b5ddb5]"
+            class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-hover-surface text-brand-foreground"
             aria-hidden="true"
           >
             {{ index + 1 }}
           </span>
         </div>
 
-        <div class="mt-6 border-l-3 border-[#326b45] pl-4 dark:border-[#76c58f]">
-          <p class="m-0 text-[2.25rem] font-bold leading-none text-[#326b45] dark:text-[#b5ddb5]">
+        <div class="mt-6 border-l-3 border-brand-500 pl-4">
+          <p class="m-0 text-[2.25rem] font-bold leading-none text-brand-foreground">
             {{ planting.amount }}
           </p>
-          <p class="m-0 mt-1 text-sm font-semibold text-[#20342a] dark:text-[#f4f7f4]">
+          <p class="m-0 mt-1 text-sm font-semibold text-heading">
             {{ planting.amount === 1 ? 'Baum gepflanzt' : 'Bäume gepflanzt' }}
           </p>
         </div>
 
         <p
           v-if="getTreeName(planting) !== 'Baumart unbekannt'"
-          class="m-0 mt-4 text-sm font-semibold text-[#326b45] dark:text-[#b5ddb5]"
+          class="m-0 mt-4 text-sm font-semibold text-brand-foreground"
         >
           {{ getTreeName(planting) }}
         </p>
 
         <p
           v-if="planting.location?.name"
-          class="m-0 mt-5 text-xs font-bold uppercase tracking-[0.08em] text-[#637267] dark:text-[#c6d1c7]"
+          class="m-0 mt-5 text-xs font-bold uppercase tracking-[0.08em] text-muted"
         >
           Standort: {{ planting.location.name }}
         </p>
         <blockquote
           v-if="planting.message"
-          class="mt-auto mb-0 border-t border-[#dce5d8] pt-4 text-sm leading-[1.55] text-[#637267] dark:border-[#303d33] dark:text-[#c6d1c7]"
+          class="mt-auto mb-0 border-t border-field-border pt-4 text-sm leading-[1.55] text-secondary"
         >
           „{{ planting.message }}“
         </blockquote>
