@@ -11,8 +11,18 @@ async function mountAt(path: string) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/', name: 'home', component: EmptyView, meta: { hideLayout: true } },
-      { path: '/map', name: 'map', component: EmptyView, meta: { hideLayout: true } },
+      { path: '/', name: 'home', component: EmptyView },
+      { path: '/map', name: 'map', component: EmptyView },
+      { path: '/login', name: 'login', component: EmptyView },
+      { path: '/signup', name: 'signup', component: EmptyView },
+      { path: '/trees', name: 'trees', component: EmptyView },
+      { path: '/pflanzorte', name: 'planting-places', component: EmptyView },
+      { path: '/spendenvonbaume', name: 'donate-tree', component: EmptyView },
+      { path: '/donation', name: 'donate-money', component: EmptyView },
+      { path: '/about', name: 'about', component: EmptyView },
+      { path: '/treecare', name: 'treecare', component: EmptyView },
+      { path: '/privacy', name: 'privacy', component: EmptyView },
+      { path: '/accesibility', name: 'acessibility', component: EmptyView },
     ],
   })
   await router.push(path)
@@ -28,13 +38,18 @@ async function mountAt(path: string) {
   return { app, root }
 }
 
-describe('app content width', () => {
-  it('uses the shared content width for regular views', async () => {
+describe('app shell width', () => {
+  it('uses the same shell for the header, regular content and footer', async () => {
     const { app, root } = await mountAt('/')
     const main = root.querySelector('main')
+    const header = root.querySelector('header .page-shell')
+    const footer = root.querySelector('footer .page-shell')
 
-    expect(main?.classList.contains('page-content-shell')).toBe(true)
-    expect(main?.classList.contains('page-content-shell--full')).toBe(false)
+    expect([header, main, footer].every((shell) => shell?.classList.contains('page-shell'))).toBe(
+      true,
+    )
+    expect(root.querySelector('.page-content-shell')).toBeNull()
+    expect(main?.classList.contains('page-shell--full')).toBe(false)
     app.unmount()
   })
 
@@ -42,8 +57,8 @@ describe('app content width', () => {
     const { app, root } = await mountAt('/map')
     const main = root.querySelector('main')
 
-    expect(main?.classList.contains('page-content-shell')).toBe(true)
-    expect(main?.classList.contains('page-content-shell--full')).toBe(true)
+    expect(main?.classList.contains('page-shell')).toBe(true)
+    expect(main?.classList.contains('page-shell--full')).toBe(true)
     app.unmount()
   })
 })
