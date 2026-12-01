@@ -16,6 +16,8 @@ und Oberflächen sind die hier beschriebenen semantischen Klassen zu bevorzugen.
 | `gap-section-gap`, `mb-section-gap`, `mt-section-gap` | Responsiver Abstand zwischen größeren Abschnitten.                                                                                                |
 | `p-surface`                                           | Responsiver Innenabstand für Karten und andere Oberflächen.                                                                                       |
 | `form-stack`                                          | Vertikaler Abstand zwischen direkten Formularelementen: `1rem`, ab `md` `1.5rem`.                                                                 |
+| `page-heading`                                        | Einheitliche responsive Überschrift für reguläre Seiten.                                                                                          |
+| `footer-heading`                                      | Kompakte Überschrift für Navigationsgruppen im Footer.                                                                                            |
 
 Der Hauptbereich in [`App.vue`](../src/App.vue) besitzt bereits `page-shell`.
 Eine normale View soll deshalb keinen weiteren `container` oder zusätzlichen
