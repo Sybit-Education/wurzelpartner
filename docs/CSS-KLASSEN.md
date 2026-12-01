@@ -10,6 +10,7 @@ und Oberflächen sind die hier beschriebenen semantischen Klassen zu bevorzugen.
 | Klasse                                                | Verwendung                                                                                                                                        |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `page-shell`                                          | Zentriert den Inhalt, begrenzt seine Breite und setzt den responsiven Seitenrand. Wird bereits von Navigation, Hauptbereich und Footer verwendet. |
+| `page-content-shell`                                  | Einheitliche maximale Inhaltsbreite für Views; für die Kartenansicht mit `page-content-shell--full` auf volle Breite setzen.                      |
 | `page-section`                                        | Vertikaler Abstand einer Seite innerhalb der Shell.                                                                                               |
 | `px-page-gutter`                                      | Horizontaler Seitenrand, wenn eine eigene Shell benötigt wird.                                                                                    |
 | `py-page-section`                                     | Vertikaler Seitenabstand; entspricht dem Abstand von `page-section`.                                                                              |

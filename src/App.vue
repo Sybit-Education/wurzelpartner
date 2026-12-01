@@ -14,7 +14,10 @@ const hideLayout = computed(() => route.meta.hideLayout === true)
     <header v-if="!hideLayout">
       <TopNavigation class="top-0 left-0 z-500 flex w-full" />
     </header>
-    <main class="page-shell flex-1">
+    <main
+      class="page-content-shell flex-1"
+      :class="{ 'page-content-shell--full': route.name === 'map' }"
+    >
       <RouterView />
     </main>
     <footer v-if="!hideLayout" class="mt-section-gap bg-gray-100 py-section-gap dark:bg-gray-800">
