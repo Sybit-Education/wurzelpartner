@@ -11,10 +11,12 @@ const treeInfoService = new TreeInfoService()
 const tree = ref<TreeInfo | null>(null)
 const loading = ref(true)
 const error = ref<string | null>(null)
+const imageError = ref(false)
 
 async function loadTree(treeId: string) {
   loading.value = true
   error.value = null
+  imageError.value = false
 
   try {
     const response = await treeInfoService.getTreeById(treeId)
@@ -63,9 +65,11 @@ const imageUrl = computed((): string => {
 
       <div class="space-x-8">
         <img
+          v-if="hasImage && !imageError"
           :src="imageUrl"
           :alt="tree.name"
           class="mt-4 md:max-w-md h-full rounded-lg shadow-lg w-auto md:float-left md:mb-8"
+          @error="imageError = true"
         />
         <MarkdownContent
           :content="tree.description ?? ''"
