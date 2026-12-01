@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import SponsorMarquee from '@/components/sponsor/SponsorMarquee.vue'
 import PartnerMarquee from '@/components/partner/PartnerMarquee.vue'
+import TreeInfoPreview from '@/components/treeinfo/TreeInfoPreview.vue'
 </script>
 
 <template>
@@ -18,6 +19,8 @@ import PartnerMarquee from '@/components/partner/PartnerMarquee.vue'
       </RouterLink>
     </div>
   </div>
+
+  <TreeInfoPreview />
   <div class="flex items-center justify-between gap-4">
     <div>
       <p class="text-sm uppercase tracking-[0.25em]">Gemeinsam mit</p>
