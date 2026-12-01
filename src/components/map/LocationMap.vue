@@ -48,43 +48,50 @@
           <div class="min-w-60 space-y-3 text-heading">
             <div>
               <h3 class="font-bold">{{ location.name }}</h3>
-              <p class="mt-1 text-sm text-secondary">
+              <p
+                v-if="isPlantingPlaceAvailable(location, plantedLocationIds)"
+                class="mt-1 text-sm text-secondary"
+              >
                 Koordinaten: {{ formatCoordinates(location.geoLocation) }}
               </p>
             </div>
 
-            <label class="block space-y-1 text-sm">
-              <span class="font-medium">Baumart</span>
-              <select v-model="selectedTreeName" class="form-input">
-                <option v-for="tree in treeDonationOptions" :key="tree.name" :value="tree.name">
-                  {{ tree.name }} · {{ tree.price }} €
-                </option>
-              </select>
-            </label>
+            <template v-if="isPlantingPlaceAvailable(location, plantedLocationIds)">
+              <label class="block space-y-1 text-sm">
+                <span class="font-medium">Baumart</span>
+                <select v-model="selectedTreeName" class="form-input">
+                  <option v-for="tree in treeDonationOptions" :key="tree.name" :value="tree.name">
+                    {{ tree.name }} · {{ tree.price }} €
+                  </option>
+                </select>
+              </label>
 
-            <label class="block space-y-1 text-sm">
-              <span class="font-medium">Anzahl der Bäume</span>
-              <input
-                v-model.number="quantity"
-                class="form-input"
-                type="number"
-                min="1"
-                max="10000"
-                step="1"
-                inputmode="numeric"
-              />
-            </label>
+              <label class="block space-y-1 text-sm">
+                <span class="font-medium">Anzahl der Bäume</span>
+                <input
+                  v-model.number="quantity"
+                  class="form-input"
+                  type="number"
+                  min="1"
+                  max="10000"
+                  step="1"
+                  inputmode="numeric"
+                />
+              </label>
 
-            <RouterLink
-              v-if="isQuantityValid"
-              :to="getDonationLink"
-              class="nav-action nav-action-primary inline-flex px-3 py-2 text-sm font-medium"
-            >
-              {{ quantity }} {{ quantity === 1 ? 'Baum' : 'Bäume' }} {{ selectedTreeName }} spenden
-            </RouterLink>
-            <p v-else class="text-sm text-error-foreground" role="alert">
-              Bitte eine Anzahl von 1 bis 10000 Bäumen auswählen.
-            </p>
+              <RouterLink
+                v-if="isQuantityValid"
+                :to="getDonationLink"
+                class="nav-action nav-action-primary inline-flex px-3 py-2 text-sm font-medium"
+              >
+                {{ quantity }} {{ quantity === 1 ? 'Baum' : 'Bäume' }}
+                {{ selectedTreeName }} spenden
+              </RouterLink>
+              <p v-else class="text-sm text-error-foreground" role="alert">
+                Bitte eine Anzahl von 1 bis 10000 Bäumen auswählen.
+              </p>
+            </template>
+            <p v-else class="text-sm text-secondary">Dieser Standort ist bereits bepflanzt.</p>
           </div>
         </l-popup>
       </l-marker>
@@ -119,11 +126,13 @@ import {
   LGeoJson,
 } from '@vue-leaflet/vue-leaflet'
 import { LocationService } from '@/services/locationService'
+import { TreePlantingService } from '@/services/treePlantingService'
 import { installOfflineBasemap } from './offlineBasemap'
 import { getLocationBounds } from './locationBounds'
 import type { Location } from '@/models/location'
 import { FwbSpinner } from 'flowbite-vue'
 import { treeDonationOptions } from '@/utils/donation'
+import { hasValidPlantingCoordinates, isPlantingPlaceAvailable } from '@/utils/locationAvailability'
 
 const zoom = ref(12.5)
 // Define a center point for the map (important to prevent the error)
@@ -181,7 +190,9 @@ let removeOfflineBasemap: (() => void) | null = null
 
 // Standorte
 const locationService = new LocationService()
+const treePlantingService = new TreePlantingService()
 const locations = ref<Location[]>([])
+const plantedLocationIds = ref<ReadonlySet<string>>(new Set())
 const locationsLoaded = ref(false)
 const hasFittedLocations = ref(false)
 const isLoadingLocations = ref(false)
@@ -245,26 +256,8 @@ const loadLocations = async () => {
       }
     }
 
-    locations.value = loadedLocations.filter((location) => {
-      if (typeof location.geoLocation !== 'string') {
-        return false
-      }
-
-      const coordinateParts = location.geoLocation.split(';')
-      if (coordinateParts.length !== 2 || coordinateParts.some((part) => !part.trim())) {
-        return false
-      }
-
-      const [latitude, longitude] = coordinateParts.map(Number)
-      return (
-        Number.isFinite(latitude) &&
-        Number.isFinite(longitude) &&
-        latitude >= -90 &&
-        latitude <= 90 &&
-        longitude >= -180 &&
-        longitude <= 180
-      )
-    })
+    plantedLocationIds.value = await treePlantingService.getPlantedLocationIds()
+    locations.value = loadedLocations.filter(hasValidPlantingCoordinates)
     locationsLoaded.value = true
     fitLocationBounds()
   } catch (error) {
