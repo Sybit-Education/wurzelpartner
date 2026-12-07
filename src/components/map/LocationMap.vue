@@ -120,6 +120,7 @@ import {
 } from '@vue-leaflet/vue-leaflet'
 import { LocationService } from '@/services/locationService'
 import { installOfflineBasemap } from './offlineBasemap'
+import { getLocationBounds } from './locationBounds'
 import type { Location } from '@/models/location'
 import { FwbSpinner } from 'flowbite-vue'
 import { treeDonationOptions } from '@/utils/donation'
@@ -128,12 +129,7 @@ const zoom = ref(12.5)
 // Define a center point for the map (important to prevent the error)
 const center = ref<PointTuple>([47.73980909820898, 8.970851784462777])
 
-const bounds = shallowRef(
-  latLngBounds([
-    [47.732, 8.906],
-    [47.814, 8.969],
-  ]),
-)
+const bounds = latLngBounds(getLocationBounds([]))
 const maxBounds = shallowRef(
   latLngBounds([
     [47.71, 8.9],
@@ -153,7 +149,7 @@ const mapOptions = ref({
   updateWhenIdle: true,
 })
 // Definiere einen Typ für die Leaflet-Map mit leafletObject
-interface LeafletMapObject extends Pick<LeafletMap, 'addLayer' | 'removeLayer'> {
+interface LeafletMapObject extends Pick<LeafletMap, 'addLayer' | 'removeLayer' | 'fitBounds'> {
   options: {
     trackResize: boolean
     renderer: unknown
@@ -186,6 +182,8 @@ let removeOfflineBasemap: (() => void) | null = null
 // Standorte
 const locationService = new LocationService()
 const locations = ref<Location[]>([])
+const locationsLoaded = ref(false)
+const hasFittedLocations = ref(false)
 const isLoadingLocations = ref(false)
 const locationsError = ref<string | null>(null)
 const selectedLocation = ref<Location | null>(null)
@@ -267,6 +265,8 @@ const loadLocations = async () => {
         longitude <= 180
       )
     })
+    locationsLoaded.value = true
+    fitLocationBounds()
   } catch (error) {
     console.error('Fehler beim Laden der Standorte:', error)
     locationsError.value =
@@ -308,6 +308,22 @@ const mapLoaded = () => {
 
   removeOfflineBasemap = installOfflineBasemap(leafletMap, layerControl)
   mapInitialized.value = true
+  fitLocationBounds()
+}
+
+function fitLocationBounds() {
+  const leafletMap = map.value?.leafletObject
+  if (!locationsLoaded.value || !leafletMap || hasFittedLocations.value) {
+    return
+  }
+
+  const isRegionalFallback = locations.value.length < 2
+  const locationBounds = getLocationBounds(locations.value)
+  leafletMap.fitBounds(latLngBounds(locationBounds), {
+    padding: [32, 32],
+    maxZoom: isRegionalFallback ? 13 : 15,
+  })
+  hasFittedLocations.value = true
 }
 
 // Computed-Wert für den aktuellen Zoom-Level

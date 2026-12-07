@@ -10,15 +10,11 @@ const router = useRouter()
 const isMenuOpen = shallowRef(false)
 
 const navigationLinks = [
-  { to: '/', label: 'Home' },
   { to: '/trees', label: 'Baumarten' },
   { to: '/pflanzorte', label: 'Pflanzorte' },
   { to: '/map', label: 'Karte' },
-  { to: '/about', label: 'Über uns' },
-  { to: '/privacy', label: 'Datenschutzerklärung' },
-  { to: '/spendenvonbaume', label: 'Spenden von Bäumen' },
-  { to: '/TreeCare', label: 'Baumpflege' },
-  { to: '/DonateMoney', label: 'Geld-Spenden' }
+  { to: '/spendenvonbaume', label: 'Baum spenden' },
+  { to: '/donation', label: 'Geld spenden' },
 ]
 
 watch(

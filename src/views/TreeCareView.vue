@@ -1,12 +1,12 @@
 <template>
-  <article class="contact-heading">
+  <article class="page-section reading-page">
     <!--Introduction-->
-    <header class="mb-10">
+    <header class="reading-header">
       <p class="mb-2 text-sm font-semibold uppercase tracking-wide text-brand-700">
         Wurzelpartner · BSZ Radolfzell
       </p>
 
-      <h1 class="mb-4 text-3xl font-bold md:text-4xl">Baumpflege</h1>
+      <h1 class="page-heading">Baumpflege</h1>
 
       <p class="max-w-3xl text-lg leading-7 text-gray-700 dark:text-gray-300">
         Bäume sind ein wichtiger Bestandteil unserer Umwelt. Sie bieten Lebensraum, spenden Schatten
