@@ -5,8 +5,8 @@ import TreeInfoList from '../components/treeinfo/TreeInfoList.vue'
 <template>
   <div class="page-section">
     <div class="mb-section-gap">
-      <h1 class="text-4xl font-bold text-heading">Übersicht der Baumarten</h1>
-      <p class="mt-4 max-w-fit text-xl text-secondary">
+      <h1 class="page-heading text-heading">Übersicht der Baumarten</h1>
+      <p class="mt-4 max-w-3xl text-lg text-secondary">
         Entdecken Sie die Vielfalt unserer regionalen Bäume und erfahren Sie mehr über ihre Arten.
       </p>
     </div>

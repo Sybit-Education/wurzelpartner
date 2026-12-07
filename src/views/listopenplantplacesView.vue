@@ -90,7 +90,7 @@ onMounted(loadLocations)
 <template>
   <section class="page-section">
     <header class="mb-section-gap">
-      <h1 class="text-4xl font-bold text-heading">Verfügbare Pflanzorte</h1>
+      <h1 class="page-heading text-heading">Verfügbare Pflanzorte</h1>
       <p class="mt-4 max-w-3xl text-lg text-secondary">
         Entdecken Sie unsere Pflanzorte und unterstützen Sie die Bepflanzung direkt mit einer
         Baumspende.
