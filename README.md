@@ -41,43 +41,54 @@ In `.env.local` steht die Origin der Middleware, **ohne** `/api`:
 VITE_MIDDLEWARE_API_URL=http://localhost:3000
 ```
 
-Im separaten Repository `nocodb-middleware` benötigt die `.env` zusätzlich zur
-normalen NocoDB-Konfiguration (`NOCODB_API_URL`, `NOCODB_API_TOKEN`, `NOCODB_BASE_ID`)
-folgende Werte. Die Tabellen-IDs stammen aus dieser Anwendung und müssen zur
-konfigurierten NocoDB-Base passen:
+Im separaten Repository `nocodb-middleware` stehen die NocoDB-Zugangsdaten nur
+serverseitig. Beispiel für die `.env` der Middleware:
 
 ```dotenv
-WURZELPARTNER_PUBLIC_READ_ENABLED=true
-WURZELPARTNER_TREE_INFO_TABLE_ID=msiujkp7wh01rvt
-WURZELPARTNER_LOCATIONS_TABLE_ID=mgnjjdbdzie74ur
-WURZELPARTNER_PARTNER_SPONSORS_TABLE_ID=m0syxl6tq6ufvgi
+NOCODB_API_URL=http://localhost:8080
+NOCODB_API_TOKEN=DEIN_SERVERSEITIGER_TOKEN
+NOCODB_BASE_ID=DEINE_BASE_ID
+JWT_SECRET=DEIN_STARKES_ZUFAELLIGES_GEHEIMNIS
+AUTH_PROVIDER=local
 CORS_ORIGINS=http://localhost:5173
 ```
 
-Nur aktivieren, wenn die Daten einschließlich Bilder/Logos öffentlich sein dürfen.
-Die Middleware erlaubt ausschließlich feste öffentliche Felder und keine freien
-Tabellennamen. Ohne Aktivierung liefern die öffentlichen Routen 404, bei fehlender
-Tabellenkonfiguration 503. Die globale Rate-Begrenzung gilt weiterhin; erfolgreiche
-Antworten werden 60 Sekunden gecacht.
+Die Middleware ist anwendungsunabhängig: Ressourcen, Feldmappings und Filter werden
+in den geschützten NocoDB-Tabellen `api_resources`, `api_resource_fields` und
+`api_resource_filters` gepflegt. Zusätzlich braucht die Rolle `anonymous` explizite
+Leserechte in `table_permissions` auf die jeweiligen logischen Tabellen.
+Beim Start werden keine Daten automatisch veröffentlicht. Die alten
+`WURZELPARTNER_*`-Variablen werden nicht mehr ausgewertet.
+
+Die [Einrichtungsanleitung](docs/MIDDLEWARE-EINRICHTUNG.md) beschreibt die vollständigen
+Mappings für `tree-info`, `locations` und `partner-sponsors`, Rechte, Start und
+Deployment. Weitere Ressourcen benötigen ausschließlich Konfigurationsdaten,
+keine Änderung des Middleware-Codes.
+
+Nur aktivieren, wenn die freigegebenen Felder einschließlich Bilder/Logos öffentlich
+sein dürfen. Unbekannte oder deaktivierte Ressourcen liefern 404, fehlende Leserechte
+403 und ungültige Konfiguration 503. Die globale Rate-Begrenzung gilt weiterhin.
+Erfolgreiche Antworten werden serverseitig 60 Sekunden gecacht; Leserechte werden
+auch vor Cache-Treffern frisch geprüft. HTTP-Antworten tragen `Cache-Control: no-store`.
 
 Die Middleware benötigt Node.js >=24.9.0. Dort `npm ci` und `npm run start:dev`
 ausführen, danach hier `npm run dev`. Falls Vite einen anderen Port auswählt,
 `CORS_ORIGINS` auf diese tatsächliche Origin setzen und die Middleware neu starten.
 
-Build-Hinweis: Falls nach einem wiederholten Backend-Build die JavaScript-Dateien
-in `dist` fehlen, kann der vorhandene inkrementelle Build-Cache die Ursache sein.
-Im Middleware-Projekt erzeugt `npm exec tsc -- --project tsconfig.build.json --incremental false`
-einen vollständigen Build ohne diesen Cache. Die Build-Konfiguration wurde in
-dieser Integration nicht verändert.
+Listen müssen `{ data, meta: { page, take, total } }` mit numerischen Seitendaten
+liefern. Fehlende/ungültige Angaben oder eine nicht zur Anfrage passende Seite
+werden als Fehler gemeldet, nicht als leere oder doppelte Ergebnisliste.
 
 ```sh
 curl 'http://localhost:3000/api/public/tree-info?page=1&take=25'
 curl 'http://localhost:3000/api/public/partner-sponsors?type=Partner&page=1&take=25'
 ```
 
-Diese Routen benötigen den aktuellen Middleware-Entwicklungsstand mit dem
-Public-Read-Modul; das frühere Release `v0.6.0` reicht nicht aus. Es wird kein
-NestJS-Serverpaket in das Browser-Bundle eingebaut.
+Diese Routen benötigen den Middleware-Stand mit der generischen Ressourcenverwaltung.
+Das am 30.11.2026 geprüfte Release `nocodb-middleware-v0.8.1` enthält sie noch nicht.
+Für Produktion ist erst ein Release mit diesen Änderungen geeignet; siehe
+[Release-Hinweise zur Einrichtung](docs/MIDDLEWARE-EINRICHTUNG.md#hinweise-zu-docker).
+Es wird kein NestJS-Serverpaket in das Browser-Bundle eingebaut.
 
 **Grenze dieser Phase:** Anmeldung, Registrierung, Profil und Schreiboperationen
 bleiben direkt an NocoDB angebunden. Auch die derzeit ungenutzte Hilfsmethode
@@ -137,14 +148,14 @@ muss man die technischen Services nicht verändern.
 
 ## Wo ändere ich was?
 
-| Aufgabe                                     | Ort                                                                                          |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Neue Seite verknüpfen                       | [src/router/index.ts](src/router/index.ts)                                                   |
-| Inhalt einer Seite ändern                   | [src/views](src/views)                                                                       |
-| Eine Baumkarte gestalten                    | [src/components/treeinfo/TreeInfoListItem.vue](src/components/treeinfo/TreeInfoListItem.vue) |
-| Anzahl der Bäume pro Seite ändern           | `PAGE_SIZE` in [src/composables/useTreeList.ts](src/composables/useTreeList.ts)              |
-| Öffentliche Baumarten-Tabelle konfigurieren | `WURZELPARTNER_TREE_INFO_TABLE_ID` im Middleware-Backend, mit der Lehrkraft                  |
-| Globale Farben und Theme verstehen          | [docs/THEMING.md](docs/THEMING.md)                                                           |
+| Aufgabe                             | Ort                                                                                                                       |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Neue Seite verknüpfen               | [src/router/index.ts](src/router/index.ts)                                                                                |
+| Inhalt einer Seite ändern           | [src/views](src/views)                                                                                                    |
+| Eine Baumkarte gestalten            | [src/components/treeinfo/TreeInfoListItem.vue](src/components/treeinfo/TreeInfoListItem.vue)                              |
+| Anzahl der Bäume pro Seite ändern   | `PAGE_SIZE` in [src/composables/useTreeList.ts](src/composables/useTreeList.ts)                                           |
+| Öffentliche Baumarten konfigurieren | Ressourcen, Feldmappings und Leserechte in NocoDB, mit der Lehrkraft; siehe [Einrichtung](docs/MIDDLEWARE-EINRICHTUNG.md) |
+| Globale Farben und Theme verstehen  | [docs/THEMING.md](docs/THEMING.md)                                                                                        |
 
 ## Änderungen prüfen
 

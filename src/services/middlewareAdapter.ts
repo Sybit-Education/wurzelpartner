@@ -27,11 +27,26 @@ export function adaptMiddlewareListResponse<T>(response: MiddlewarePaginatedResp
     isLastPage: boolean
   }
 } {
+  if (
+    !response ||
+    !Array.isArray(response.data) ||
+    !response.meta ||
+    !Number.isSafeInteger(response.meta.page) ||
+    response.meta.page < 1 ||
+    !Number.isSafeInteger(response.meta.take) ||
+    response.meta.take < 0 ||
+    !Number.isSafeInteger(response.meta.total) ||
+    response.meta.total < 0 ||
+    response.data.length > response.meta.take
+  ) {
+    throw new Error('Invalid middleware list response')
+  }
+
   const { data, meta } = response
-  const page = meta?.page ?? 1
-  const pageSize = meta?.take ?? data.length
-  const total = meta?.total ?? data.length
-  const pageCount = meta?.pageCount ?? (pageSize > 0 ? Math.ceil(total / pageSize) : 0)
+  const page = meta.page
+  const pageSize = meta.take
+  const total = meta.total
+  const pageCount = pageSize > 0 ? Math.ceil(total / pageSize) : 0
 
   return {
     list: data,

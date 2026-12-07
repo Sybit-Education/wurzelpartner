@@ -6,26 +6,7 @@ services:
     pull_policy: never
     build:
       context: 'https://github.com/stritti/nocodb-middleware.git#${MIDDLEWARE_RELEASE:?Offiziellen kompatiblen Release-Tag setzen}'
-      dockerfile_inline: |
-        FROM node:26-alpine AS builder
-        WORKDIR /app
-        RUN chown node:node /app
-        USER node
-        COPY --chown=node:node package*.json ./
-        RUN npm ci
-        COPY --chown=node:node . .
-        RUN npm run build
-
-        FROM node:26-alpine AS runtime
-        ENV NODE_ENV=production
-        WORKDIR /app
-        RUN mkdir -p logs && chown -R node:node /app
-        USER node
-        COPY --chown=node:node package*.json ./
-        RUN npm ci --omit=dev
-        COPY --from=builder --chown=node:node /app/dist ./dist
-        EXPOSE 3000
-        CMD ["node", "dist/main.js"]
+      dockerfile: Dockerfile
     environment:
       NODE_ENV: production
       PORT: '3000'

@@ -32,11 +32,15 @@ export class MiddlewareService {
         `/api/public/${resource}`,
         { params: { ...filters, page, take } },
       )
-      total = response.meta.total
-      const available = response.data.slice(skip)
+      const adapted = adaptMiddlewareListResponse(response)
+      if (adapted.pageInfo.page !== page || adapted.pageInfo.pageSize !== take) {
+        throw new Error('Middleware pagination does not match the request')
+      }
+      total = adapted.pageInfo.totalRows
+      const available = adapted.list.slice(skip)
       list.push(...(limit === undefined ? available : available.slice(0, limit - list.length)))
       if (
-        response.data.length === 0 ||
+        adapted.list.length === 0 ||
         page * take >= total ||
         (limit !== undefined && list.length >= limit)
       ) {

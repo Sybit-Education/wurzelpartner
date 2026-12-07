@@ -12,8 +12,10 @@ flowchart LR
     Middleware -->|Serverseitiger API-Token| NocoDB[NocoDB]
 ```
 
-Der Browser kennt nur die URL der Middleware. Die Middleware verwendet ihren
-eigenen NocoDB-Token, um die freigegebenen Daten serverseitig abzurufen.
+Fuer oeffentliche Lesezugriffe kennt der Browser nur die URL der Middleware.
+Die Middleware verwendet ihren eigenen NocoDB-Token, um die freigegebenen Daten
+serverseitig abzurufen. Die noch nicht migrierten Login- und Schreibfunktionen
+sind davon ausgenommen; siehe [Migrationsgrenze](#grenze-der-aktuellen-migration).
 
 | Einstellung                                | Ablage                            | Geheim?               |
 | ------------------------------------------ | --------------------------------- | --------------------- |
@@ -37,8 +39,9 @@ Geheimnisse nicht in Logs oder Screenshots ausgeben.
 ## Voraussetzungen
 
 - Ein erreichbarer NocoDB-Server mit der passenden Base und den Anwendungstabellen.
-- Der aktuelle Middleware-Quellstand mit dem Public-Read-Modul; das fruehere
-  Release `v0.6.0` bietet die benoetigten Routen noch nicht.
+- Der Middleware-Quellstand mit der generischen Ressourcenverwaltung, der
+  Auswertung von NocoDB-Checkboxen als `true` oder `1` (z. B. SQLite/MySQL) und
+  den Dockerfile-Korrekturen. Das Release `nocodb-middleware-v0.8.1` reicht nicht aus.
 - Middleware: Node.js >=24.9.0 und npm. Lokal wurde Node.js 24.22.1 verwendet.
 - Frontend: die Node-Version aus der [Projektvorgabe](../.nvmrc).
 - Fuer die gezeigten `nvm`-Befehle muss nvm bereits eingerichtet sein.
@@ -270,7 +273,7 @@ auch ausserhalb des Repositories liegen. `VITE_MIDDLEWARE_API_URL` bleibt eine
 separate, oeffentliche Frontend-Einstellung.
 
 Die Startskript-Tests laufen separat mit `npm run test:backend` unter Node
->=24.9. `npm run test` bleibt die unabhaengige Frontend-Testsuite und hebt deren
+`>=24.9`. `npm run test` bleibt die unabhaengige Frontend-Testsuite und hebt deren
 unterstuetzte Node-Versionen nicht an.
 
 ## Frontend verbinden
@@ -316,11 +319,11 @@ test -f dist/main.js
 `npm run build` fuehrt `nest build` aus und erzeugt JavaScript im Verzeichnis
 `dist`. Die Einstiegdatei ist `dist/main.js`.
 
-### Bekannter Build-Cache-Fehler
+### Fehlende Build-Ausgabe
 
-Bei wiederholten Builds wurde beobachtet, dass der Ausgabeordner geloescht
-wird, aber inkrementelle Compiler-Metadaten erhalten bleiben. Dadurch kann ein
-Build erfolgreich enden, obwohl JavaScript-Dateien fehlen.
+Zwei aufeinanderfolgende Builds wurden mit dem aktuellen Stand erfolgreich
+geprueft. Falls nach einem Umgebungswechsel trotzdem JavaScript-Dateien fehlen,
+koennen veraltete inkrementelle Compiler-Metadaten die Ursache sein.
 
 Falls die Pruefung auf `dist/main.js` fehlschlaegt, einen vollstaendigen Build
 ohne den inkrementellen Cache ausfuehren:
@@ -359,22 +362,23 @@ keine HTTP-Middleware aufrufen, da Browser dies als Mixed Content blockieren.
 
 Wurzelpartner enthaelt eine eigene `docker-compose.yml` fuer den Backend-Dienst.
 Sie verwendet den vorhandenen externen NocoDB-Server und baut die Middleware
-direkt aus einem expliziten offiziellen Git-Release-Tag. Die Compose-Datei
-enthaelt dafuer einen eigenen mehrstufigen Build mit Node 26 und einem
-unprivilegierten Benutzer. Das Arbeitsverzeichnis gehoert diesem Benutzer;
-damit wird der Schreibrechtefehler des bisherigen Backend-Dockerfiles vermieden.
+direkt aus einem expliziten offiziellen Git-Release-Tag. Sie nutzt das
+mehrstufige Dockerfile des Middleware-Produkts mit Node 26 und einem
+unprivilegierten Benutzer, keinen eigenen anwendungsspezifischen Build.
+Die Schreibrechte fuer Installation und Logs werden im Produkt-Dockerfile
+eingerichtet. Lokale Compiler-Caches und Env-Dateien sind vom Build-Kontext
+ausgeschlossen.
 Ein lokaler Backend-Checkout ist dafuer nicht erforderlich. Das Image wird lokal
 als `wurzelpartner-middleware:<Release-Tag>` abgelegt; es wird kein vermeintlich
 vorhandenes Registry-Image heruntergeladen. Voraussetzung sind Docker Engine
-mit BuildKit, Docker Compose >=2.17 fuer `dockerfile_inline` und Netzwerkzugriff
-beim Build.
+mit BuildKit, Docker Compose v2 und Netzwerkzugriff beim Build.
 
-**Release-Grenze:** Am 17.11.2026 ist `nocodb-middleware-v0.8.1` das neueste
-veroeffentlichte Release. Es enthaelt die erforderlichen generischen
-Public-Read-Routen noch nicht. Deshalb ist `MIDDLEWARE_RELEASE` in der Vorlage
-absichtlich leer. Fuer Wurzelpartner zuerst die Aenderungen aus PR #387 und
-gegebenenfalls dessen Bereinigungs-PR #388 zusammenfuehren und ein Release
-veroeffentlichen lassen. Erst dessen tatsaechlichen Tag eintragen. Keine
+**Release-Grenze:** Am 30.11.2026 wurde ueber GitHub bestaetigt, dass
+`nocodb-middleware-v0.8.1` weiterhin das neueste veroeffentlichte Release ist.
+Es enthaelt weder die generischen Public-Read-Routen noch die hier benoetigten
+Dockerfile-Korrekturen. Deshalb ist `MIDDLEWARE_RELEASE` in der Vorlage
+absichtlich leer. Zuerst muss ein offizielles Release mit diesen Aenderungen
+veroeffentlicht werden; erst dessen tatsaechlichen Tag eintragen. Keine
 Versionsnummer vorwegnehmen und weder `main` noch `latest` fuer Produktion nutzen.
 
 Die serverseitige Env-Datei wie oben vorbereiten und fuer Produktion anpassen:
@@ -453,23 +457,28 @@ uebersetzt das Listenformat fuer die bestehenden Ansichten.
 
 Listen akzeptieren `page` ab 1 und `take` von 1 bis 50. Partner-/Sponsor-Listen
 verlangen `type=Partner` oder `type=Sponsor`. Groessere Frontend-Anfragen werden
-auf mehrere Seiten verteilt. Erfolgreiche Antworten werden 60 Sekunden gecacht.
+auf mehrere Seiten verteilt. Fehlende/ungueltige numerische Seitendaten oder
+eine nicht zur Anfrage passende Seite meldet der Frontend-Service als Fehler,
+statt still leere oder doppelte Ergebnisse zurueckzugeben. Eine ungueltige
+NocoDB-Zaehlauskunft wird mit HTTP 502 abgewiesen, nicht als leere Tabelle
+interpretiert. Erfolgreiche Antworten werden 60 Sekunden gecacht.
 Dieser Cache liegt ausschliesslich serverseitig hinter der Rechtepruefung.
 HTTP-Antworten tragen `Cache-Control: no-store`, einschliesslich Fehlern.
 Reverse-Proxy oder CDN duerfen fuer `/api/public/*` keinen eigenen Cache
 erzwingen; sonst koennten sie die frische Rechtepruefung umgehen.
 
-| Symptom                        | Pruefen                                                                                         |
-| ------------------------------ | ----------------------------------------------------------------------------------------------- |
-| Verbindung abgelehnt           | Laeuft die Middleware, und stimmt der Port?                                                     |
-| Oeffentliche Route liefert 404 | Ressource in api_resources vorhanden und enabled=true? Bei Details: existiert die ID?           |
-| Route liefert 403              | Existiert genau eine Rolle anonymous mit can_read=true fuer die logische Zieltabelle?           |
-| Route liefert 503              | Sind Konfigurationszeilen, Feldtitel und Rechte eindeutig, vollstaendig und aus NocoDB lesbar?  |
-| Route liefert 400              | Stimmen Seitengrenzen, ID und Partner-/Sponsor-Typ?                                             |
-| Route liefert 429              | Greift die globale Rate-Begrenzung?                                                             |
-| CORS-Fehler nur im Browser     | Entspricht `CORS_ORIGINS` exakt der Frontend-Origin?                                            |
-| `dist/main` nicht gefunden     | Vollstaendigen Build ohne inkrementellen Cache ausfuehren.                                      |
-| Weitere Backend-Fehler         | NocoDB-Erreichbarkeit, Base, Feldtitel und Token-Rechte pruefen; keine Geheimnisse weitergeben. |
+| Symptom                        | Pruefen                                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Verbindung abgelehnt           | Laeuft die Middleware, und stimmt der Port?                                                            |
+| Oeffentliche Route liefert 404 | Ressource in api_resources vorhanden und enabled=true? Bei Details: existiert die ID?                  |
+| Route liefert 403              | Existiert genau eine Rolle anonymous mit can_read=true fuer die logische Zieltabelle?                  |
+| Route liefert 503              | Sind Konfigurationszeilen, Feldtitel und Rechte eindeutig, vollstaendig und aus NocoDB lesbar?         |
+| Route liefert 502              | Liefert die NocoDB-v3-Zaehlauskunft eine gueltige nichtnegative Ganzzahl? API-Kompatibilitaet pruefen. |
+| Route liefert 400              | Stimmen Seitengrenzen, ID und Partner-/Sponsor-Typ?                                                    |
+| Route liefert 429              | Greift die globale Rate-Begrenzung?                                                                    |
+| CORS-Fehler nur im Browser     | Entspricht `CORS_ORIGINS` exakt der Frontend-Origin?                                                   |
+| `dist/main` nicht gefunden     | Vollstaendigen Build ohne inkrementellen Cache ausfuehren.                                             |
+| Weitere Backend-Fehler         | NocoDB-Erreichbarkeit, Base, Feldtitel und Token-Rechte pruefen; keine Geheimnisse weitergeben.        |
 
 Ein erfolgreicher Healthcheck allein bestaetigt noch keinen Zugriff auf die
 Anwendungstabellen. Dafuer mindestens einen oeffentlichen Datenabruf pruefen.

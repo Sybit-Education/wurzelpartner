@@ -136,6 +136,18 @@ describe('public middleware services', () => {
     ])
   })
 
+  it('returns an empty unlimited result when the offset is beyond the last record', async () => {
+    const response = await new TreeInfoService(undefined, client).getAllTrees(undefined, 100)
+
+    expect(response.list).toEqual([])
+    expect(response.pageInfo).toMatchObject({
+      totalRows: 60,
+      pageSize: 0,
+      isFirstPage: false,
+      isLastPage: true,
+    })
+  })
+
   it('passes the sponsor filter without accepting an arbitrary table', async () => {
     await new PartnerSponsorService(undefined, client).getSponsors(10, 0)
     expect(requests[0]?.url).toBe('/api/public/partner-sponsors')
@@ -192,5 +204,42 @@ describe('public middleware services', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
 
     await expect(new TreeInfoService(undefined, client).getAllTrees(25, 0)).rejects.toBe(failure)
+  })
+
+  it.each([
+    null,
+    { list: [], pageInfo: { totalRows: 0 } },
+    { data: [], meta: { page: 1, take: 25 } },
+    { data: [], meta: { page: 1, take: 25, total: -1 } },
+    { data: [], meta: { page: 1, take: 25, total: '60' } },
+    { data: null, meta: { page: 1, take: 25, total: 0 } },
+  ])('rejects an incompatible middleware list response: %j', async (data) => {
+    axios.defaults.adapter = async (config) => ({
+      data,
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+      config,
+    })
+    client = new MiddlewareClient({ baseURL: 'http://middleware.example' })
+
+    await expect(new TreeInfoService(undefined, client).getAllTrees(25)).rejects.toThrow(
+      'Invalid middleware list response',
+    )
+  })
+
+  it('rejects a response for the wrong page instead of returning duplicate records', async () => {
+    axios.defaults.adapter = async (config) => ({
+      data: { data: trees.slice(0, 25), meta: { page: 1, take: 25, total: 60 } },
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+      config,
+    })
+    client = new MiddlewareClient({ baseURL: 'http://middleware.example' })
+
+    await expect(new TreeInfoService(undefined, client).getAllTrees(25, 25)).rejects.toThrow(
+      'Middleware pagination does not match the request',
+    )
   })
 })
