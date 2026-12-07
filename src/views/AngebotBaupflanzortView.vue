@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref, shallowRef } from 'vue'
+import { latLngBounds, type LeafletMouseEvent, type PointTuple } from 'leaflet'
+import {
+  LGeoJson,
+  LIcon,
+  LMap,
+  LMarker,
+  LTileLayer,
+} from '@vue-leaflet/vue-leaflet'
+import type { Location } from '@/models/location'
 import { LocationService } from '@/services/locationService'
 import { useAuthStore } from '@/stores/authStore'
 
@@ -13,6 +22,41 @@ const specialRequirements = ref('')
 const submitting = ref(false)
 const errorMessage = ref<string | null>(null)
 const successMessage = ref<string | null>(null)
+const existingLocations = ref<Location[]>([])
+const radolfzellBoundary = ref<GeoJSON.FeatureCollection | null>(null)
+const zoom = ref(12.5)
+const center = ref<PointTuple>([47.73980909820898, 8.970851784462777])
+const bounds = shallowRef(
+  latLngBounds([
+    [47.732, 8.906],
+    [47.814, 8.969],
+  ]),
+)
+const maxBounds = shallowRef(
+  latLngBounds([
+    [47.71, 8.9],
+    [47.87, 9.1],
+  ]),
+)
+
+function selectMapLocation(event: LeafletMouseEvent) {
+  latitude.value = Number(event.latlng.lat.toFixed(6))
+  longitude.value = Number(event.latlng.lng.toFixed(6))
+  errorMessage.value = null
+}
+
+onMounted(async () => {
+  try {
+    const [locations, boundaryResponse] = await Promise.all([
+      locationService.getAllLocations(100, 0),
+      fetch('/radolfzell.geojson'),
+    ])
+    existingLocations.value = locations.list
+    radolfzellBoundary.value = await boundaryResponse.json()
+  } catch (error) {
+    console.error('Fehler beim Laden der Karte:', error)
+  }
+})
 
 async function submitLocation() {
   errorMessage.value = null
@@ -99,38 +143,54 @@ async function submitLocation() {
       <fieldset class="form-stack">
         <legend class="form-label">Geo-Location</legend>
         <p class="text-secondary text-sm">
-          Geben Sie die Koordinaten des Pflanzplatzes in Dezimalgrad an.
+          Klicken Sie auf die Karte, um den Pflanzplatz auszuwählen.
         </p>
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label for="latitude" class="form-label">Breitengrad</label>
-            <input
-              id="latitude"
-              v-model.number="latitude"
-              class="form-input"
-              type="number"
-              min="-90"
-              max="90"
-              step="any"
-              inputmode="decimal"
-              required
+        <div
+          class="relative h-96 overflow-hidden rounded-lg border border-field-border"
+          aria-label="Karte zur Auswahl des Pflanzplatzes"
+        >
+          <LMap
+            v-model:zoom="zoom"
+            :center="center"
+            :bounds="bounds"
+            :max-bounds="maxBounds"
+            :min-zoom="11"
+            :max-zoom="18"
+            :use-global-leaflet="true"
+            class="h-full w-full"
+            @click="selectMapLocation"
+          >
+            <LTileLayer
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+              name="Satellite"
             />
-          </div>
-          <div>
-            <label for="longitude" class="form-label">Längengrad</label>
-            <input
-              id="longitude"
-              v-model.number="longitude"
-              class="form-input"
-              type="number"
-              min="-180"
-              max="180"
-              step="any"
-              inputmode="decimal"
-              required
-            />
-          </div>
+            <LGeoJson v-if="radolfzellBoundary" :geojson="radolfzellBoundary" />
+            <LMarker
+              v-for="location in existingLocations"
+              :key="location.id"
+              :lat-lng="location.latLang"
+            >
+              <LIcon
+                icon-url="/tree-marker.svg"
+                :icon-size="[24, 24]"
+                :icon-anchor="[12, 24]"
+              />
+            </LMarker>
+            <LMarker
+              v-if="latitude !== null && longitude !== null"
+              :lat-lng="[latitude, longitude]"
+            >
+              <LIcon
+                icon-url="/tree-marker.svg"
+                :icon-size="[28, 28]"
+                :icon-anchor="[14, 28]"
+              />
+            </LMarker>
+          </LMap>
         </div>
+        <p v-if="latitude !== null && longitude !== null" class="text-sm text-secondary">
+          Ausgewählter Platz: {{ latitude.toFixed(6) }}, {{ longitude.toFixed(6) }}
+        </p>
       </fieldset>
 
       <div>
