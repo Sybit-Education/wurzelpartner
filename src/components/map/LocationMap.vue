@@ -5,7 +5,6 @@
       v-model:zoom="zoom"
       :center="center"
       class="map"
-      crs="EPSG:4326"
       :min-zoom="11"
       :max-zoom="18"
       :bounds="bounds"
@@ -19,13 +18,14 @@
         url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
         layer-type="base"
         name="Satellite"
+        :visible="false"
         attribution="Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community"
       ></l-tile-layer>
-
       <l-tile-layer
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         layer-type="base"
         name="OpenStreetMap"
+        :visible="false"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       ></l-tile-layer>
 
@@ -45,25 +45,70 @@
           :icon-anchor="[12, 24]"
         ></l-icon>
         <l-popup>
-          <div>
-            <h3 class="font-bold">{{ location.name }}</h3>
+          <div class="min-w-60 space-y-3 text-heading">
+            <div>
+              <h3 class="font-bold">{{ location.name }}</h3>
+              <p class="mt-1 text-sm text-secondary">
+                Koordinaten: {{ formatCoordinates(location.geoLocation) }}
+              </p>
+            </div>
+
+            <label class="block space-y-1 text-sm">
+              <span class="font-medium">Baumart</span>
+              <select v-model="selectedTreeName" class="form-input">
+                <option v-for="tree in treeDonationOptions" :key="tree.name" :value="tree.name">
+                  {{ tree.name }} · {{ tree.price }} €
+                </option>
+              </select>
+            </label>
+
+            <label class="block space-y-1 text-sm">
+              <span class="font-medium">Anzahl der Bäume</span>
+              <input
+                v-model.number="quantity"
+                class="form-input"
+                type="number"
+                min="1"
+                max="10000"
+                step="1"
+                inputmode="numeric"
+              />
+            </label>
+
+            <RouterLink
+              v-if="isQuantityValid"
+              :to="getDonationLink"
+              class="nav-action nav-action-primary inline-flex px-3 py-2 text-sm font-medium"
+            >
+              {{ quantity }} {{ quantity === 1 ? 'Baum' : 'Bäume' }} {{ selectedTreeName }} spenden
+            </RouterLink>
+            <p v-else class="text-sm text-error-foreground" role="alert">
+              Bitte eine Anzahl von 1 bis 10000 Bäumen auswählen.
+            </p>
           </div>
         </l-popup>
       </l-marker>
     </l-map>
 
     <!-- Loading-Indikator für Standorte mit Flowbite -->
-    <div v-if="isLoadingLocations" class="pins-loading-indicator">
+    <div v-if="isLoadingLocations" class="pins-loading-indicator" role="status">
       <FwbSpinner size="10" color="green" />
       <div class="mt-2">Lade Standorte...</div>
+    </div>
+    <div
+      v-else-if="locationsError"
+      class="pins-loading-indicator text-error-foreground"
+      role="alert"
+    >
+      {{ locationsError }}
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onBeforeMount, shallowRef, onBeforeUnmount, onMounted } from 'vue'
+import { computed, ref, watch, onBeforeMount, shallowRef, onBeforeUnmount, onMounted } from 'vue'
 
-import { latLngBounds, type PointTuple } from 'leaflet'
+import { latLngBounds, type Control, type Map as LeafletMap, type PointTuple } from 'leaflet'
 import {
   LMap,
   LControlLayers,
@@ -74,19 +119,17 @@ import {
   LGeoJson,
 } from '@vue-leaflet/vue-leaflet'
 import { LocationService } from '@/services/locationService'
+import { installOfflineBasemap } from './offlineBasemap'
+import { getLocationBounds } from './locationBounds'
 import type { Location } from '@/models/location'
 import { FwbSpinner } from 'flowbite-vue'
+import { treeDonationOptions } from '@/utils/donation'
 
 const zoom = ref(12.5)
 // Define a center point for the map (important to prevent the error)
 const center = ref<PointTuple>([47.73980909820898, 8.970851784462777])
 
-const bounds = shallowRef(
-  latLngBounds([
-    [47.732, 8.906],
-    [47.814, 8.969],
-  ]),
-)
+const bounds = latLngBounds(getLocationBounds([]))
 const maxBounds = shallowRef(
   latLngBounds([
     [47.71, 8.9],
@@ -106,33 +149,72 @@ const mapOptions = ref({
   updateWhenIdle: true,
 })
 // Definiere einen Typ für die Leaflet-Map mit leafletObject
-interface LeafletMapRef {
-  leafletObject?: {
-    options: {
-      trackResize: boolean
-      renderer: unknown
-      zoomSnap: number
-      wheelPxPerZoomLevel: number
-    }
-    _container?: {
-      style: {
-        transform: string
-        willChange: string
-        backfaceVisibility: string
-      }
-    }
-    on: (event: string, callback: () => void) => void
-    getZoom: () => number
+interface LeafletMapObject extends Pick<LeafletMap, 'addLayer' | 'removeLayer' | 'fitBounds'> {
+  options: {
+    trackResize: boolean
+    renderer: unknown
+    zoomSnap: number
+    wheelPxPerZoomLevel: number
   }
+  _container?: {
+    style: {
+      transform: string
+      willChange: string
+      backfaceVisibility: string
+    }
+  }
+  on: (event: string, callback: () => void) => void
+  getZoom: () => number
+}
+
+interface LeafletMapRef {
+  leafletObject?: LeafletMapObject
+}
+
+interface LeafletControlLayersRef {
+  leafletObject?: Pick<Control.Layers, 'addBaseLayer' | 'removeLayer'>
 }
 
 const map = ref<LeafletMapRef>({})
+const control = ref<LeafletControlLayersRef>({})
+let removeOfflineBasemap: (() => void) | null = null
 
 // Standorte
 const locationService = new LocationService()
 const locations = ref<Location[]>([])
+const locationsLoaded = ref(false)
+const hasFittedLocations = ref(false)
 const isLoadingLocations = ref(false)
+const locationsError = ref<string | null>(null)
 const selectedLocation = ref<Location | null>(null)
+const selectedTreeName = ref(treeDonationOptions[0].name)
+const quantity = ref<number | ''>(1)
+const isQuantityValid = computed(
+  () =>
+    Number.isInteger(quantity.value) &&
+    Number(quantity.value) >= 1 &&
+    Number(quantity.value) <= 10000,
+)
+
+const getDonationLink = computed(() => ({
+  path: '/spendenvonbaume',
+  query: {
+    tree: selectedTreeName.value,
+    quantity: String(quantity.value),
+  },
+}))
+
+const formatCoordinates = (geoLocation: string) => {
+  const [latitude, longitude] = geoLocation.split(';')
+  const parsedLatitude = Number(latitude)
+  const parsedLongitude = Number(longitude)
+
+  if (!Number.isFinite(parsedLatitude) || !Number.isFinite(parsedLongitude)) {
+    return geoLocation
+  }
+
+  return `${parsedLatitude.toFixed(6)}, ${parsedLongitude.toFixed(6)}`
+}
 
 // Lade Radolfzell GeoJSON
 const loadRadolfzellBoundary = async () => {
@@ -147,11 +229,48 @@ const loadRadolfzellBoundary = async () => {
 // Lade Standorte
 const loadLocations = async () => {
   isLoadingLocations.value = true
+  locationsError.value = null
   try {
-    const response = await locationService.getAllLocations(100, 0)
-    locations.value = response.list
+    const loadedLocations: Location[] = []
+    let totalRows = Number.POSITIVE_INFINITY
+    const pageSize = 100
+
+    while (loadedLocations.length < totalRows) {
+      const response = await locationService.getAllLocations(pageSize, loadedLocations.length)
+      loadedLocations.push(...response.list)
+      totalRows = response.pageInfo.totalRows
+
+      if (response.list.length === 0) {
+        break
+      }
+    }
+
+    locations.value = loadedLocations.filter((location) => {
+      if (typeof location.geoLocation !== 'string') {
+        return false
+      }
+
+      const coordinateParts = location.geoLocation.split(';')
+      if (coordinateParts.length !== 2 || coordinateParts.some((part) => !part.trim())) {
+        return false
+      }
+
+      const [latitude, longitude] = coordinateParts.map(Number)
+      return (
+        Number.isFinite(latitude) &&
+        Number.isFinite(longitude) &&
+        latitude >= -90 &&
+        latitude <= 90 &&
+        longitude >= -180 &&
+        longitude <= 180
+      )
+    })
+    locationsLoaded.value = true
+    fitLocationBounds()
   } catch (error) {
     console.error('Fehler beim Laden der Standorte:', error)
+    locationsError.value =
+      'Die Pflanzorte konnten nicht geladen werden. Bitte versuchen Sie es später erneut.'
   } finally {
     isLoadingLocations.value = false
   }
@@ -180,7 +299,31 @@ onMounted(() => {
 
 // Verwende eine debounced Funktion für mapLoaded mit defineAsyncComponent für bessere Performance
 const mapLoaded = () => {
+  const leafletMap = map.value?.leafletObject
+  const layerControl = control.value?.leafletObject
+
+  if (!leafletMap || !layerControl) {
+    throw new Error('Leaflet map and layer control must be ready before mapLoaded')
+  }
+
+  removeOfflineBasemap = installOfflineBasemap(leafletMap, layerControl)
   mapInitialized.value = true
+  fitLocationBounds()
+}
+
+function fitLocationBounds() {
+  const leafletMap = map.value?.leafletObject
+  if (!locationsLoaded.value || !leafletMap || hasFittedLocations.value) {
+    return
+  }
+
+  const isRegionalFallback = locations.value.length < 2
+  const locationBounds = getLocationBounds(locations.value)
+  leafletMap.fitBounds(latLngBounds(locationBounds), {
+    padding: [32, 32],
+    maxZoom: isRegionalFallback ? 13 : 15,
+  })
+  hasFittedLocations.value = true
 }
 
 // Computed-Wert für den aktuellen Zoom-Level
@@ -211,6 +354,8 @@ watch(
 
 // Bereinige Timeouts beim Unmount
 onBeforeUnmount(() => {
+  removeOfflineBasemap?.()
+
   if (zoomTimeout) {
     clearTimeout(zoomTimeout)
   }

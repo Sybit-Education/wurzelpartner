@@ -65,7 +65,7 @@ onMounted(fetchPartner)
             <p class="text-xs uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
               Partner
             </p>
-            <h1 class="text-3xl font-semibold md:text-4xl">{{ partner.name }}</h1>
+            <h1 class="page-heading">{{ partner.name }}</h1>
           </div>
 
           <p
