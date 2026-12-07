@@ -13,7 +13,7 @@ const donationMessage = ref('')
 const messageType = ref<'success' | 'error'>('success')
 
 const selectedAmount = computed(() =>
-  donationAmounts.includes(donationAmount.value)
+  donationAmounts.some(amount => amount === donationAmount.value)
     ? donationAmount.value
     : null
 )
