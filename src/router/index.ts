@@ -111,7 +111,7 @@ const router = createRouter({
     },
     // Donate money
     {
-      path: '/donation',
+      path: '/DonateMoney',
       name: 'donate-money',
       component: DonateMoneyView,
     },

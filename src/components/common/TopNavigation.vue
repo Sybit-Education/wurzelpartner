@@ -18,6 +18,7 @@ const navigationLinks = [
   { to: '/privacy', label: 'Datenschutzerklärung' },
   { to: '/spendenvonbaume', label: 'Spenden von Bäumen' },
   { to: '/TreeCare', label: 'Baumpflege' },
+  { to: '/DonateMoney', label: 'Geld-Spenden' }
 ]
 
 watch(
