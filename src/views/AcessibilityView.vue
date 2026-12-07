@@ -4,7 +4,7 @@
       <p class="text-sm font-semibold uppercase tracking-wide text-brand-foreground">
         Wurzelpartner · BSZ Radolfzell
       </p>
-      <h1 class="text-3xl font-bold md:text-4xl">Erklärung zur Barrierefreiheit</h1>
+      <h1 class="page-heading">Erklärung zur Barrierefreiheit</h1>
       <p class="max-w-3xl text-lg leading-7 text-gray-700 dark:text-gray-300">
         Wir möchten, dass möglichst viele Menschen die Website nutzen können. Hier informieren wir
         über den aktuellen Stand der Barrierefreiheit und darüber, wie Sie Barrieren melden können.

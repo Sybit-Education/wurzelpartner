@@ -1,6 +1,6 @@
 import type { UserInfo } from './userInfo'
 import type { Location } from './location'
-import type { TreeInfo } from './treeinfo'
+import type { TreeInfo } from './treeInfo'
 
 export interface PlantedTree {
   id: string | number
