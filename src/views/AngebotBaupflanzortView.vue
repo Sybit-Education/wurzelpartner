@@ -114,20 +114,23 @@ async function submitLocation() {
 <template>
   <section class="page-section mx-auto w-full max-w-2xl">
     <header class="mb-section-gap">
-      <h1 class="text-heading">Baumpflanz-Platz anbieten</h1>
+      <h1 class="page-heading">Baumpflanz-Platz anbieten</h1>
       <p class="text-muted">
         Teilen Sie uns mit, wo ein Baum gepflanzt werden kann und was dabei zu beachten ist.
       </p>
     </header>
 
     <p
-      class="mb-section-gap rounded-lg border border-field-border bg-field p-4 text-secondary"
+      class="reading-notice border-field-border bg-field text-secondary"
       role="note"
     >
       Hinweis: Adresse und genaue Geo-Location werden auf der öffentlichen Karte angezeigt.
     </p>
 
-    <form class="form-stack rounded-lg bg-raised p-surface" @submit.prevent="submitLocation">
+    <form
+      class="form-stack rounded-lg border border-field-border bg-raised p-surface"
+      @submit.prevent="submitLocation"
+    >
       <div>
         <label for="address" class="form-label">Adresse</label>
         <input
