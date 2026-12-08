@@ -9,16 +9,19 @@
   "scripts": {
     "start": "vite",
     "dev": "vite",
+    "backend:dev": "bash scripts/start-backend.sh",
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
+    "test": "vitest run",
+    "test:backend": "node --test tests/*.test.mjs",
+    "test:watch": "vitest",
     "lint:oxlint": "oxlint . --fix -D correctness --ignore-path .gitignore",
     "lint:eslint": "eslint . --fix",
     "lint": "run-s lint:*",
     "format": "prettier --write src/",
-    "generate-password": "node --experimental-modules scripts/generate-password-hash.js",
-    "test": "vitest run"
+    "generate-password": "node --experimental-modules scripts/generate-password-hash.js"
   },
   "dependencies": {
     "@vue-leaflet/vue-leaflet": "^0.10.1",
@@ -50,6 +53,7 @@
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/eslint-config-prettier": "^10.2.0",
     "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/test-utils": "2.4.6",
     "@vue/tsconfig": "^0.9.1",
     "autoprefixer": "^10.7.1",
     "baseline-browser-mapping": "^2.11.42",

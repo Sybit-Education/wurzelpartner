@@ -1,4 +1,6 @@
+/// <reference types="node" />
 import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import {
   GeomType,
@@ -12,9 +14,7 @@ import { addStreetLevelDetails } from '../offlineBasemapStyle'
 
 describe('offline map archive', () => {
   it('places and draws a house number from a real address point', async () => {
-    const archive = await readFile(
-      new URL('../../../../public/maps/radolfzell.pmtiles', import.meta.url),
-    )
+    const archive = await readFile(resolve('public/maps/radolfzell.pmtiles'))
     const fetchArchive = vi
       .spyOn(globalThis, 'fetch')
       .mockImplementation(async (_input, options) => {

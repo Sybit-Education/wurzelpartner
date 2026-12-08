@@ -53,7 +53,7 @@ import LocationMap from '../LocationMap.vue'
 describe('LocationMap', () => {
   it('offers the online OSM layer without loading it by default', async () => {
     const html = await renderToString(createSSRApp(LocationMap))
-    const onlineLayer = html.match(/<div[^>]*data-layer-name="OpenStreetMap \(online\)"[^>]*>/)?.[0]
+    const onlineLayer = html.match(/<div[^>]*data-layer-name="OpenStreetMap"[^>]*>/)?.[0]
 
     expect(onlineLayer).toBeDefined()
     expect(onlineLayer).toContain('data-layer-url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"')

@@ -35,6 +35,11 @@ coverage
 .env.development.local
 .env.test.local
 .env.production.local
+.env.lokal
+
+# Server-side middleware configuration
+.env.middleware*
+!.env.middleware.example
 
 .axet-plugin/*
 .codex/*
@@ -42,3 +47,7 @@ coverage
 .gemini/*
 .graphify/*
 .opencode/*
+.agents/*
+.claude/*
+
+docs/superpowers/*
