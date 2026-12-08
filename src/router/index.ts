@@ -7,11 +7,11 @@ import DonateMoneyView from '../views/DonateMoneyView.vue'
 import DonateTreeView from '../views/DonateTreeView.vue'
 import HomeView from '../views/HomeView.vue'
 import LoginView from '../views/LoginView.vue'
-import MapView from '../views/MapView.vue'
 import PartnerDetailView from '../views/PartnerDetailView.vue'
 import PlantATreeView from '../views/PlantATreeView.vue'
 import PrivacyPolicyView from '../views/PrivacyPolicyView.vue'
 import SignUpView from '../views/SignUpView.vue'
+import TreeCareView from '../views/TreeCareView.vue'
 import TreeDetails from '../views/TreeDetails.vue'
 import TreeOverviewView from '../views/TreeOverviewView.vue'
 
@@ -71,11 +71,22 @@ const router = createRouter({
       name: 'acessibility',
       component: AcessibilityView,
     },
+    // Tree care
+    {
+      path: '/treecare',
+      name: 'treecare',
+      component: TreeCareView,
+    },
     // Map
     {
       path: '/map',
       name: 'map',
-      component: MapView,
+      component: () => import('../views/MapView.vue'),
+    },
+    {
+      path: '/pflanzorte',
+      name: 'planting-places',
+      component: () => import('../views/listopenplantplacesView.vue'),
     },
     // Create a tree
     {
@@ -116,7 +127,7 @@ const router = createRouter({
     },
     // Donate money
     {
-      path: '/donation',
+      path: '/DonateMoney',
       name: 'donate-money',
       component: DonateMoneyView,
     },

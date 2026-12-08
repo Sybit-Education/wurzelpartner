@@ -21,7 +21,7 @@ const menuGroups = computed(() => [
     id: 'participate',
     title: 'Mitmachen',
     links: [
-      { label: 'Spenden', to: '/donation' },
+      { label: 'Spenden', to: '/DonateMoney' },
       { label: 'Baum pflanzen', to: '/createtree' },
     ],
   },
@@ -43,8 +43,14 @@ const menuGroups = computed(() => [
     title: 'Informationen',
     links: [
       { label: 'Über uns', to: '/about' },
-      { label: 'Kontakt', to: '/contact' },
-      { label: 'Datenschutzerklärung', to: '/privacy' },
+      { label: 'Baumpflege', to: '/treecare' },
+    ],
+  },
+  {
+    id: 'legal',
+    title: 'Rechtliches',
+    links: [
+      { label: 'Datenschutz', to: '/privacy' },
       { label: 'Barrierefreiheit', to: '/accesibility' },
     ],
   },
@@ -72,13 +78,11 @@ function handleLogout() {
           </p>
         </div>
 
-        <nav
-          aria-label="Footernavigation"
-          class="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          <section
+        <div class="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <nav
             v-for="group in menuGroups"
             :key="group.id"
+            :aria-label="group.title"
             :aria-labelledby="`footer-${group.id}`"
           >
             <h2
@@ -101,8 +105,8 @@ function handleLogout() {
                 </button>
               </li>
             </ul>
-          </section>
-        </nav>
+          </nav>
+        </div>
       </div>
 
       <div class="mt-10 border-t border-gray-300 pt-6 dark:border-gray-600">
