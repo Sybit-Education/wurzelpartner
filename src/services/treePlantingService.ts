@@ -1,6 +1,13 @@
 import { NocoDBService } from './nocodbService'
 import type { PlantedTree } from '@/models/planted_tree'
 
+interface PlantedTreeLocationRecord {
+  id: string | number
+  isPlanted?: boolean | string | null
+  lTAR_Locations?:
+    { id?: string | number } | Array<{ id?: string | number }> | string | number | null
+}
+
 /**
  * Service für den Zugriff auf die Planted_Trees Tabelle
  */
@@ -10,7 +17,7 @@ export class TreePlantingService {
 
   // Link-Feld-IDs aus der NocoDB-Konfiguration
   private readonly userLinkFieldId = 'cjuyqc9lsmd6gtt'
-  private readonly locationLinkFieldId = 'c2tnwub1dvlniya'
+  private readonly locationLinkFieldId = 'c3srq76puht2tyn'
   private readonly treeInfoLinkFieldId = 'cowtx44w8kcieoy'
 
   constructor(nocoDBService?: NocoDBService) {
@@ -29,6 +36,53 @@ export class TreePlantingService {
       treeData,
     )
     return newTree ?? null
+  }
+
+  async getPlantedLocationIds(): Promise<Set<string>> {
+    const plantedLocationIds = new Set<string>()
+    let recordsLoaded = 0
+    let totalRows = Number.POSITIVE_INFINITY
+    const pageSize = 100
+
+    while (recordsLoaded < totalRows) {
+      const response = await this.nocoDBService.getRecords<PlantedTreeLocationRecord>(
+        this.tableName,
+        {
+          fields: 'id,LTAR_Locations,isPlanted',
+          limit: pageSize,
+          offset: recordsLoaded,
+        },
+      )
+
+      for (const record of response.list) {
+        if (record.isPlanted !== true && record.isPlanted !== 'true') {
+          continue
+        }
+
+        const linkedLocations = Array.isArray(record.lTAR_Locations)
+          ? record.lTAR_Locations
+          : [record.lTAR_Locations]
+
+        for (const linkedLocation of linkedLocations) {
+          const locationId =
+            typeof linkedLocation === 'object' && linkedLocation !== null
+              ? linkedLocation.id
+              : linkedLocation
+
+          if (locationId !== undefined && locationId !== null && locationId !== '') {
+            plantedLocationIds.add(String(locationId))
+          }
+        }
+      }
+
+      recordsLoaded += response.list.length
+      totalRows = response.pageInfo.totalRows
+      if (response.list.length === 0) {
+        break
+      }
+    }
+
+    return plantedLocationIds
   }
 
   /**

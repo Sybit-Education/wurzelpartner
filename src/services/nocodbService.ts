@@ -510,7 +510,10 @@ export class NocoDBService {
     const url = `/api/v2/tables/${tableId}/links/${linkFieldId}/records/${recordId}`
 
     try {
-      const response = await this.apiClient.post<boolean>(url, linkedRecordIds)
+      const response = await this.apiClient.post<boolean>(
+        url,
+        linkedRecordIds.map(({ id }) => ({ Id: id })),
+      )
       return response
     } catch (error) {
       console.error(
@@ -539,7 +542,9 @@ export class NocoDBService {
     const url = `/api/v2/tables/${tableId}/links/${linkFieldId}/records/${recordId}`
 
     try {
-      const response = await this.apiClient.delete<boolean>(url, { data: linkedRecordIds })
+      const response = await this.apiClient.delete<boolean>(url, {
+        data: linkedRecordIds.map(({ id }) => ({ Id: id })),
+      })
       return response
     } catch (error) {
       console.error(
