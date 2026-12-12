@@ -23,7 +23,7 @@ function normalizeTreeQuantity(value: number | '' | undefined): number {
 
 const selectedTreePrice = ref(
   treeDonationOptions.find((tree) => tree.name === requestedTree)?.price ??
-    treeDonationOptions[0].price,
+    treeDonationOptions[1].price,
 )
 const quantity = ref<number | ''>(normalizeTreeQuantity(requestedQuantity))
 

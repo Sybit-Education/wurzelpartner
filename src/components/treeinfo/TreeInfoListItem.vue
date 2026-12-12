@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TreeInfo } from '@/models/treeInfo'
+import StarRatings from '@/components/common/StarRatings.vue'
 import { FwbCard } from 'flowbite-vue'
 import { computed } from 'vue'
 
@@ -25,7 +26,7 @@ const imageUrl = computed((): string => {
       :variant="hasImage ? 'image' : 'default'"
     >
       <div class="p-5">
-        <h3>{{ tree.name }}</h3>
+        <h3>{{ tree.name }} <star-ratings :value="tree.klimaeignung" /></h3>
 
         <p v-if="tree.abstract" class="mt-3 text-sm italic">{{ tree.abstract }}</p>
       </div>

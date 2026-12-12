@@ -9,4 +9,5 @@ export interface TreeInfo {
   abstract?: string
   description?: string
   picture: Picture[]
+  klimaeignung: string
 }
