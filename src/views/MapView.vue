@@ -4,7 +4,17 @@ import LocationMap from '../components/map/LocationMap.vue'
 
 <template>
   <div class="map-view page-section">
-    <h1 class="page-heading mb-section-gap">Kartenansicht</h1>
+    <header
+      class="mb-section-gap flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <h1 class="page-heading">Kartenansicht</h1>
+      <RouterLink
+        to="/AngebotBaupflanzort"
+        class="nav-action nav-action-primary inline-flex items-center justify-center px-5 py-3"
+      >
+        Pflanzplatz anbieten
+      </RouterLink>
+    </header>
     <LocationMap class="map-content" />
   </div>
 </template>
