@@ -9,7 +9,7 @@ import { formatPublicUsername } from '@/utils/publicDisplayName'
 
 const treePlantingService = new TreePlantingService()
 const latestPlantings = ref<PlantedTree[]>([])
-const impact = ref({ totalTrees: 0, totalPlantings: 0 })
+const impact = ref<{ totalTrees: number; totalPlantings: number } | null>(null)
 const loadingPlantings = ref(true)
 const loadingImpact = ref(true)
 const plantingError = ref('')
@@ -40,27 +40,51 @@ function hasKnownLocation(planting: PlantedTree): boolean {
   return Boolean(planting.location?.name?.trim())
 }
 
-onMounted(async () => {
-  const [impactResult, latestResult] = await Promise.allSettled([
-    treePlantingService.getPlantingImpact(),
-    treePlantingService.getLatestPlantings(5),
-  ])
+function getTreeNames(planting: PlantedTree): string {
+  const treeInfo = planting.treeInfo as PlantedTree['treeInfo'] | PlantedTree['treeInfo'][] | null | undefined
+  if (Array.isArray(treeInfo)) {
+    return treeInfo
+      .map((tree) => tree?.name?.trim())
+      .filter(Boolean)
+      .join(', ')
+  }
 
-  if (impactResult.status === 'fulfilled') {
-    impact.value = impactResult.value
-  } else {
-    console.error('Fehler beim Laden der Pflanzungswirkung:', impactResult.reason)
+  return treeInfo?.name?.trim() || ''
+}
+
+async function loadImpact() {
+  loadingImpact.value = true
+  impactError.value = ''
+
+  try {
+    impact.value = await treePlantingService.getPlantingImpact()
+  } catch (error) {
+    console.error('Fehler beim Laden der Pflanzungswirkung:', error)
+    impact.value = null
     impactError.value = 'Die Gesamtwirkung konnte nicht geladen werden.'
+  } finally {
+    loadingImpact.value = false
   }
-  loadingImpact.value = false
+}
 
-  if (latestResult.status === 'fulfilled') {
-    latestPlantings.value = latestResult.value
-  } else {
-    console.error('Fehler beim Laden der neuesten Pflanzungen:', latestResult.reason)
+async function loadLatestPlantings() {
+  loadingPlantings.value = true
+  plantingError.value = ''
+
+  try {
+    latestPlantings.value = await treePlantingService.getLatestPlantings(5)
+  } catch (error) {
+    console.error('Fehler beim Laden der neuesten Pflanzungen:', error)
+    latestPlantings.value = []
     plantingError.value = 'Die neuesten Pflanzungen konnten nicht geladen werden.'
+  } finally {
+    loadingPlantings.value = false
   }
-  loadingPlantings.value = false
+}
+
+onMounted(() => {
+  void loadImpact()
+  void loadLatestPlantings()
 })
 </script>
 
@@ -114,13 +138,13 @@ onMounted(async () => {
         <article class="rounded-lg border border-field-border bg-hover-surface px-4 py-3">
           <p class="m-0 text-xs font-semibold uppercase tracking-[0.1em] text-muted">Bäume gesamt</p>
           <p class="m-0 mt-1 text-3xl font-bold text-brand-foreground">
-            {{ loadingImpact ? '–' : impact.totalTrees }}
+            {{ loadingImpact ? '–' : (impact?.totalTrees ?? '–') }}
           </p>
         </article>
         <article class="rounded-lg border border-field-border bg-hover-surface px-4 py-3">
           <p class="m-0 text-xs font-semibold uppercase tracking-[0.1em] text-muted">Pflanzungen</p>
           <p class="m-0 mt-1 text-3xl font-bold text-brand-foreground">
-            {{ loadingImpact ? '–' : impact.totalPlantings }}
+            {{ loadingImpact ? '–' : (impact?.totalPlantings ?? '–') }}
           </p>
         </article>
       </div>
@@ -181,6 +205,9 @@ onMounted(async () => {
                 · {{ formatPlantingDate(planting.created_at) }}
               </span>
             </div>
+            <p v-if="getTreeNames(planting)" class="m-0 mt-2 text-sm font-semibold text-heading">
+              {{ getTreeNames(planting) }}
+            </p>
             <p v-if="planting.message" class="mb-0 mt-2 text-sm text-secondary">„{{ planting.message }}“</p>
             <RouterLink
               v-if="hasKnownLocation(planting)"

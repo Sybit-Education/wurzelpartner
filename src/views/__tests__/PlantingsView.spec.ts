@@ -31,6 +31,16 @@ function makePlanting(id: number, username: string, treeName: string, amount: nu
   }
 }
 
+function createDeferred<T>() {
+  let resolve!: (value: T) => void
+  let reject!: (reason?: unknown) => void
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
+}
+
 async function mountPlantingsView() {
   const router = createRouter({
     history: createMemoryHistory(),
@@ -86,6 +96,24 @@ describe('PlantingsView', () => {
 
     expect(root.textContent).toContain('Leonie K.')
     expect(root.textContent).not.toContain('Mara W.')
+    app.unmount()
+  })
+
+  it('renders latest entries while impact request is still pending', async () => {
+    const impactDeferred = createDeferred<{ totalTrees: number; totalPlantings: number }>()
+    mocks.getPlantingImpact.mockReturnValue(impactDeferred.promise)
+    mocks.getLatestPlantings.mockResolvedValue([firstPlanting, secondPlanting])
+
+    const { app, root } = await mountPlantingsView()
+
+    expect(root.textContent).toContain('Mara W.')
+    expect(root.textContent).toContain('Leonie K.')
+    expect(root.querySelector('[aria-label="Pflanzungen werden geladen"]')).toBeNull()
+    expect(root.querySelector('a[href="/map"]')).not.toBeNull()
+
+    impactDeferred.resolve({ totalTrees: 12, totalPlantings: 2 })
+    await Promise.resolve()
+    await nextTick()
     app.unmount()
   })
 })

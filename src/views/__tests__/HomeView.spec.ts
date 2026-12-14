@@ -41,6 +41,46 @@ const planting: PlantedTree = {
   location: { id: 1, name: 'Seepark', geoLocation: '', latLang: latLng(47.7, 8.9) },
 }
 
+const plantingWithTreeArray: PlantedTree = {
+  ...planting,
+  id: 2,
+  treeInfo: [{ id: 2, name: 'Apfel', picture: [], klimaeignung: '' }] as unknown as PlantedTree['treeInfo'],
+}
+
+function createDeferred<T>() {
+  let resolve!: (value: T) => void
+  let reject!: (reason?: unknown) => void
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
+}
+
+async function mountHomeView() {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', name: 'home', component: HomeView },
+      { path: '/trees', name: 'trees', component: HomeView },
+      { path: '/plantings', name: 'plantings', component: HomeView },
+      { path: '/map', name: 'map', component: HomeView },
+    ],
+  })
+  await router.push('/')
+  await router.isReady()
+
+  const root = document.createElement('div')
+  const app = createApp(HomeView)
+  app.use(router)
+  app.mount(root)
+  await Promise.resolve()
+  await Promise.resolve()
+  await nextTick()
+
+  return { app, root }
+}
+
 describe('HomeView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -49,30 +89,13 @@ describe('HomeView', () => {
   })
 
   it('shows accurate impact, abbreviated names, and a map link before tree preview', async () => {
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [
-        { path: '/', name: 'home', component: HomeView },
-        { path: '/trees', name: 'trees', component: HomeView },
-        { path: '/plantings', name: 'plantings', component: HomeView },
-        { path: '/map', name: 'map', component: HomeView },
-      ],
-    })
-    await router.push('/')
-    await router.isReady()
-
-    const root = document.createElement('div')
-    const app = createApp(HomeView)
-    app.use(router)
-    app.mount(root)
-    await Promise.resolve()
-    await Promise.resolve()
-    await nextTick()
+    const { app, root } = await mountHomeView()
 
     const impact = root.querySelector('[aria-labelledby="planting-impact-heading"]')
     const preview = root.querySelector('[data-tree-preview]')
 
     expect(impact?.textContent).toContain('12')
+    expect(root.textContent).toContain('Apfel')
     expect(root.textContent).toContain('Mara W.')
     expect(root.textContent).not.toContain('Mara Weber')
     expect(
@@ -90,6 +113,45 @@ describe('HomeView', () => {
       ),
     ).toBe(true)
 
+    app.unmount()
+  })
+
+  it('keeps successful feed visible and shows unavailable impact totals when summary fails', async () => {
+    mocks.getLatestPlantings.mockResolvedValue([plantingWithTreeArray])
+    mocks.getPlantingImpact.mockRejectedValue(new Error('impact failed'))
+
+    const { app, root } = await mountHomeView()
+
+    const impactTotals = [
+      ...root.querySelectorAll('[aria-labelledby="planting-impact-heading"] article p:last-child'),
+    ].map((entry) => entry.textContent?.trim())
+
+    expect(impactTotals).toEqual(['–', '–'])
+    expect(root.textContent).toContain('Apfel')
+    expect(root.textContent).toContain('Mara W.')
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain(
+      'Die Gesamtwirkung konnte nicht geladen werden.',
+    )
+    expect(root.querySelector('a[href="/map"]')).not.toBeNull()
+
+    app.unmount()
+  })
+
+  it('renders latest entries while impact request is still pending', async () => {
+    const impactDeferred = createDeferred<{ totalTrees: number; totalPlantings: number }>()
+    mocks.getPlantingImpact.mockReturnValue(impactDeferred.promise)
+    mocks.getLatestPlantings.mockResolvedValue([planting])
+
+    const { app, root } = await mountHomeView()
+
+    expect(root.textContent).toContain('Mara W.')
+    expect(root.textContent).toContain('Apfel')
+    expect(root.querySelector('a[href="/map"]')).not.toBeNull()
+    expect(root.querySelector('[aria-label="Pflanzungen werden geladen"]')).toBeNull()
+
+    impactDeferred.resolve({ totalTrees: 12, totalPlantings: 1 })
+    await Promise.resolve()
+    await nextTick()
     app.unmount()
   })
 })

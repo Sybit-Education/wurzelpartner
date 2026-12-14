@@ -114,26 +114,38 @@ const activeFilterCount = computed(
 )
 
 onMounted(async () => {
-  const [impactResult, latestResult] = await Promise.allSettled([
-    treePlantingService.getPlantingImpact(),
-    treePlantingService.getLatestPlantings(100),
-  ])
+  loadingImpact.value = true
+  impactError.value = ''
+  loadingPlantings.value = true
+  plantingError.value = ''
 
-  if (impactResult.status === 'fulfilled') {
-    impact.value = impactResult.value
-  } else {
-    console.error('Fehler beim Laden der Pflanzungswirkung:', impactResult.reason)
-    impactError.value = 'Die Gesamtwirkung konnte nicht geladen werden.'
-  }
-  loadingImpact.value = false
+  void treePlantingService
+    .getPlantingImpact()
+    .then((result) => {
+      impact.value = result
+    })
+    .catch((error) => {
+      console.error('Fehler beim Laden der Pflanzungswirkung:', error)
+      impact.value = null
+      impactError.value = 'Die Gesamtwirkung konnte nicht geladen werden.'
+    })
+    .finally(() => {
+      loadingImpact.value = false
+    })
 
-  if (latestResult.status === 'fulfilled') {
-    plantings.value = latestResult.value
-  } else {
-    console.error('Fehler beim Laden der Pflanzungen:', latestResult.reason)
-    plantingError.value = 'Die Pflanzungen konnten nicht geladen werden.'
-  }
-  loadingPlantings.value = false
+  void treePlantingService
+    .getLatestPlantings(100)
+    .then((result) => {
+      plantings.value = result
+    })
+    .catch((error) => {
+      console.error('Fehler beim Laden der Pflanzungen:', error)
+      plantings.value = []
+      plantingError.value = 'Die Pflanzungen konnten nicht geladen werden.'
+    })
+    .finally(() => {
+      loadingPlantings.value = false
+    })
 })
 </script>
 
