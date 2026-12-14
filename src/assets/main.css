@@ -339,6 +339,18 @@ h1 {
   font-weight: 700;
 }
 
+.page-heading {
+  font-size: clamp(2rem, 4vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.footer-heading {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
 h2 {
   font-size: 1.875rem;
   font-weight: 600;

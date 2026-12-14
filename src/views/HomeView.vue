@@ -1,20 +1,26 @@
 <script setup lang="ts">
-import TreeInfoList from '@/components/treeinfo/TreeInfoList.vue'
 import SponsorMarquee from '@/components/sponsor/SponsorMarquee.vue'
 import PartnerMarquee from '@/components/partner/PartnerMarquee.vue'
+import TreeInfoPreview from '@/components/treeinfo/TreeInfoPreview.vue'
 </script>
 
 <template>
   <div class="page-section">
-    <div class="mb-section-gap">
-      <h1>Baumarten</h1>
-      <p class="mt-4 max-w-fit text-xl text-secondary">
+    <div class="max-w-3xl">
+      <h1 class="page-heading">Wurzelpartner</h1>
+      <p class="mt-4 text-lg text-secondary">
         Entdecken Sie die Vielfalt unserer regionalen Bäume und erfahren Sie mehr über ihre Arten.
       </p>
+      <RouterLink
+        to="/trees"
+        class="nav-action nav-action-primary mt-4 inline-flex px-5 py-3 font-medium"
+      >
+        Baumarten entdecken
+      </RouterLink>
     </div>
-
-    <TreeInfoList />
   </div>
+
+  <TreeInfoPreview />
   <div class="flex items-center justify-between gap-4">
     <div>
       <p class="text-sm uppercase tracking-[0.25em]">Gemeinsam mit</p>

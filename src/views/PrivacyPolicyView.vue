@@ -1,7 +1,7 @@
 <template>
   <article class="page-section reading-page text-page-text">
     <header class="reading-header">
-      <h1 class="text-3xl font-bold">Datenschutz&shy;erklärung</h1>
+      <h1 class="page-heading">Datenschutz&shy;erklärung</h1>
       <p class="text-sm text-gray-600 dark:text-gray-400">Stand: 2. November 2026</p>
     </header>
 

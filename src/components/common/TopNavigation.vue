@@ -10,14 +10,11 @@ const router = useRouter()
 const isMenuOpen = shallowRef(false)
 
 const navigationLinks = [
-  { to: '/', label: 'Home' },
   { to: '/trees', label: 'Baumarten' },
   { to: '/pflanzorte', label: 'Pflanzorte' },
   { to: '/map', label: 'Karte' },
-  { to: '/about', label: 'Über uns' },
-  { to: '/privacy', label: 'Datenschutzerklärung' },
-  { to: '/spendenvonbaume', label: 'Spenden von Bäumen' },
-  { to: '/TreeCare', label: 'Baumpflege' },
+  { to: '/spendenvonbaume', label: 'Baum spenden' },
+  { to: '/donation', label: 'Geld spenden' },
 ]
 
 watch(
@@ -139,6 +136,22 @@ function handleLogout() {
           </template>
           <template v-else>
             <li class="mt-2 px-3 py-2 text-heading xl:hidden">Hallo, {{ authStore.username }}</li>
+            <li class="xl:hidden">
+              <RouterLink
+                to="/dashboard"
+                class="nav-action nav-action-primary block px-3 py-2 text-center"
+                @click="isMenuOpen = false"
+                >Zum Dashboard</RouterLink
+              >
+            </li>
+            <li class="xl:hidden">
+              <RouterLink
+                to="/profile"
+                class="nav-action nav-action-secondary block px-3 py-2 text-center"
+                @click="isMenuOpen = false"
+                >Profil verwalten</RouterLink
+              >
+            </li>
             <li class="xl:hidden">
               <button
                 type="button"
