@@ -5,7 +5,7 @@ describe('formatPublicUsername', () => {
   it.each([
     { username: 'Mara Weber', expected: 'Mara W.' },
     { username: '  Anna Maria Beispiel  ', expected: 'Anna B.' },
-    { username: 'Mara', expected: 'M.' },
+    { username: 'Mara', expected: 'M' },
     { username: '', expected: 'Unbekannter Account' },
     { username: undefined, expected: 'Unbekannter Account' },
   ])('formats $username as $expected', ({ username, expected }) => {

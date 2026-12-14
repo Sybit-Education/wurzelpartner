@@ -5,7 +5,7 @@ export function formatPublicUsername(username: string | null | undefined): strin
 
   const firstName = parts[0]
   if (parts.length === 1) {
-    return `${Array.from(firstName)[0]?.toLocaleUpperCase('de-DE') ?? ''}.`
+    return Array.from(firstName)[0]?.toLocaleUpperCase('de-DE') ?? ''
   }
 
   const lastNameInitial = Array.from(parts[parts.length - 1])[0]?.toLocaleUpperCase('de-DE')
