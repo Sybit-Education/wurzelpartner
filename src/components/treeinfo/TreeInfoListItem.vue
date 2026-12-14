@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TreeInfo } from '@/models/treeInfo'
-import Ratings from '@/components/common/Ratings.vue'
+import Ratings from '@/components/common/TreeRatings.vue'
 import { FwbCard } from 'flowbite-vue'
 import { computed } from 'vue'
 

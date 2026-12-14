@@ -144,9 +144,7 @@ onMounted(async () => {
         <span class="h-px w-8 bg-brand-500" aria-hidden="true"></span>
         Gemeinschaftsprojekt
       </p>
-      <h1 class="m-0 text-3xl font-bold text-heading sm:text-4xl">
-        Pflanzungen
-      </h1>
+      <h1 class="m-0 text-3xl font-bold text-heading sm:text-4xl">Pflanzungen</h1>
       <p class="mb-0 mt-4 max-w-2xl text-base leading-relaxed text-secondary">
         Entdecke alle aktuellen Einträge und die Menschen, die gemeinsam mit Wurzelpartner eine
         grüneren Zukunft gestalten.
@@ -154,38 +152,20 @@ onMounted(async () => {
     </header>
 
     <section class="mb-section-gap grid gap-3 sm:grid-cols-3" aria-label="Pflanzungsübersicht">
-      <div
-        class="rounded-lg border border-field-border bg-hover-surface px-5 py-4"
-      >
-        <p
-          class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-muted"
-        >
-          Gepflanzt
-        </p>
+      <div class="rounded-lg border border-field-border bg-hover-surface px-5 py-4">
+        <p class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-muted">Gepflanzt</p>
         <p class="m-0 mt-1 text-3xl font-bold text-brand-foreground">
           {{ loading ? '–' : totalTrees }}
         </p>
       </div>
-      <div
-        class="rounded-lg border border-field-border bg-hover-surface px-5 py-4"
-      >
-        <p
-          class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-muted"
-        >
-          Einträge
-        </p>
+      <div class="rounded-lg border border-field-border bg-hover-surface px-5 py-4">
+        <p class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-muted">Einträge</p>
         <p class="m-0 mt-1 text-3xl font-bold text-brand-foreground">
           {{ loading ? '–' : plantings.length }}
         </p>
       </div>
-      <div
-        class="rounded-lg border border-field-border bg-hover-surface px-5 py-4"
-      >
-        <p
-          class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-muted"
-        >
-          Aktiv
-        </p>
+      <div class="rounded-lg border border-field-border bg-hover-surface px-5 py-4">
+        <p class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-muted">Aktiv</p>
         <p class="m-0 mt-1 text-lg font-bold text-heading">
           {{ loading ? 'Wird geladen…' : 'Gemeinsam wachsen' }}
         </p>
@@ -271,10 +251,7 @@ onMounted(async () => {
       </label>
       <label class="grid gap-1.5 text-sm font-semibold text-heading">
         Baumart
-        <select
-          v-model="selectedTree"
-          class="form-input min-h-11 px-3 font-normal"
-        >
+        <select v-model="selectedTree" class="form-input min-h-11 px-3 font-normal">
           <option value="">Alle Baumarten</option>
           <option v-for="treeName in treeSpecies" :key="treeName" :value="treeName">
             {{ treeName }}

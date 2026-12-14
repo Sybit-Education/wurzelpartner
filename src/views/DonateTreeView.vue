@@ -15,10 +15,7 @@ function normalizeTreeQuantity(value: number | '' | undefined): number {
     return minimumTreeQuantity
   }
 
-  return Math.min(
-    maximumTreeQuantity,
-    Math.max(minimumTreeQuantity, Math.floor(numericValue)),
-  )
+  return Math.min(maximumTreeQuantity, Math.max(minimumTreeQuantity, Math.floor(numericValue)))
 }
 
 const selectedTreePrice = ref(

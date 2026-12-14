@@ -165,10 +165,7 @@ onMounted(async () => {
               >
                 {{ getAccountNames(planting) }}
               </p>
-              <p
-                v-if="formatPlantingDate(planting.created_at)"
-                class="m-0 mt-1 text-xs text-muted"
-              >
+              <p v-if="formatPlantingDate(planting.created_at)" class="m-0 mt-1 text-xs text-muted">
                 {{ formatPlantingDate(planting.created_at) }}
               </p>
             </div>
@@ -203,10 +200,7 @@ onMounted(async () => {
           </p>
         </div>
 
-        <p
-          v-if="planting.message"
-          class="mt-auto mb-0 pt-5 text-sm leading-[1.5] text-secondary"
-        >
+        <p v-if="planting.message" class="mt-auto mb-0 pt-5 text-sm leading-[1.5] text-secondary">
           „{{ planting.message }}“
         </p>
         <span class="sr-only">Pflanzung {{ index + 1 }}</span>
