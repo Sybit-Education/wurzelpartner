@@ -2,11 +2,15 @@
 import { computed, onMounted, ref } from 'vue'
 import type { PlantedTree } from '@/models/planted_tree'
 import { TreePlantingService } from '@/services/treePlantingService'
+import { formatPublicUsername } from '@/utils/publicDisplayName'
 
 const treePlantingService = new TreePlantingService()
 const plantings = ref<PlantedTree[]>([])
-const loading = ref(true)
-const errorMessage = ref('')
+const impact = ref<{ totalTrees: number; totalPlantings: number } | null>(null)
+const loadingPlantings = ref(true)
+const loadingImpact = ref(true)
+const plantingError = ref('')
+const impactError = ref('')
 const searchQuery = ref('')
 const filtersOpen = ref(false)
 const startDate = ref('')
@@ -24,25 +28,13 @@ function formatPlantingDate(value: Date | string): string {
   }).format(date)
 }
 
-function getAccountNames(planting: PlantedTree): string {
+function getSearchableAccountNames(planting: PlantedTree): string {
   return (
     planting.users
       ?.map((user) => user.username)
       .filter(Boolean)
       .join(', ') || 'Unbekannter Account'
   )
-}
-
-function getInitials(planting: PlantedTree): string {
-  const names = getAccountNames(planting)
-  if (names === 'Unbekannter Account') return '?'
-
-  return names
-    .split(/[\s,]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((name) => name[0]?.toUpperCase())
-    .join('')
 }
 
 function getTreeName(planting: PlantedTree): string {
@@ -66,6 +58,20 @@ function getPlantingDateValue(value: Date | string): string {
   return date.toISOString().slice(0, 10)
 }
 
+function getPublicAccountNames(planting: PlantedTree): string {
+  const names =
+    planting.users
+      ?.map((user) => formatPublicUsername(user.username))
+      .filter(Boolean)
+      .join(', ') ?? ''
+
+  return names || 'Unbekannter Account'
+}
+
+function hasKnownLocation(planting: PlantedTree): boolean {
+  return Boolean(planting.location?.name?.trim())
+}
+
 const treeSpecies = computed(() =>
   [
     ...new Set(plantings.value.map(getTreeName).filter((name) => name !== 'Baumart unbekannt')),
@@ -78,7 +84,12 @@ const filteredPlantings = computed(() => {
     const plantingDate = getPlantingDateValue(planting.created_at)
     const matchesSearch =
       !query ||
-      [getAccountNames(planting), planting.message, planting.location?.name, getTreeName(planting)]
+      [
+        getSearchableAccountNames(planting),
+        planting.message,
+        planting.location?.name,
+        getTreeName(planting),
+      ]
         .filter(Boolean)
         .some((value) => value?.toLocaleLowerCase('de-DE').includes(query))
     const matchesStartDate = !startDate.value || plantingDate >= startDate.value
@@ -102,19 +113,27 @@ const activeFilterCount = computed(
     Number(Boolean(selectedTree.value)),
 )
 
-const totalTrees = computed(() =>
-  plantings.value.reduce((sum, planting) => sum + (Number(planting.amount) || 0), 0),
-)
-
 onMounted(async () => {
-  try {
-    plantings.value = await treePlantingService.getLatestPlantings(100)
-  } catch (error) {
-    console.error('Fehler beim Laden der Pflanzungen:', error)
-    errorMessage.value = 'Die Pflanzungen konnten nicht geladen werden.'
-  } finally {
-    loading.value = false
+  const [impactResult, latestResult] = await Promise.allSettled([
+    treePlantingService.getPlantingImpact(),
+    treePlantingService.getLatestPlantings(100),
+  ])
+
+  if (impactResult.status === 'fulfilled') {
+    impact.value = impactResult.value
+  } else {
+    console.error('Fehler beim Laden der Pflanzungswirkung:', impactResult.reason)
+    impactError.value = 'Die Gesamtwirkung konnte nicht geladen werden.'
   }
+  loadingImpact.value = false
+
+  if (latestResult.status === 'fulfilled') {
+    plantings.value = latestResult.value
+  } else {
+    console.error('Fehler beim Laden der Pflanzungen:', latestResult.reason)
+    plantingError.value = 'Die Pflanzungen konnten nicht geladen werden.'
+  }
+  loadingPlantings.value = false
 })
 </script>
 
@@ -138,38 +157,49 @@ onMounted(async () => {
         Zurück zur Startseite
       </RouterLink>
 
-      <p
-        class="mb-2 mt-0 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-brand-foreground"
-      >
-        <span class="h-px w-8 bg-brand-500" aria-hidden="true"></span>
-        Gemeinschaftsprojekt
-      </p>
-      <h1 class="m-0 text-3xl font-bold text-heading sm:text-4xl">Pflanzungen</h1>
+      <h1 class="m-0 text-3xl font-bold text-heading sm:text-4xl">
+        Pflanzungen
+      </h1>
       <p class="mb-0 mt-4 max-w-2xl text-base leading-relaxed text-secondary">
-        Entdecke alle aktuellen Einträge und die Menschen, die gemeinsam mit Wurzelpartner eine
-        grüneren Zukunft gestalten.
+        Entdecke die gemeinsame Wirkung aller Pflanzungen und die neuesten Einträge aus der
+        Community.
       </p>
     </header>
 
-    <section class="mb-section-gap grid gap-3 sm:grid-cols-3" aria-label="Pflanzungsübersicht">
-      <div class="rounded-lg border border-field-border bg-hover-surface px-5 py-4">
-        <p class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-muted">Gepflanzt</p>
-        <p class="m-0 mt-1 text-3xl font-bold text-brand-foreground">
-          {{ loading ? '–' : totalTrees }}
+    <section
+      class="mb-section-gap rounded-lg border border-field-border bg-raised p-surface"
+      aria-labelledby="planting-impact-heading"
+    >
+      <header class="mb-5 border-b border-field-border pb-5">
+        <h2 id="planting-impact-heading" class="m-0 text-2xl font-semibold text-heading md:text-3xl">
+          Pflanzungswirkung
+        </h2>
+        <p class="mb-0 mt-2 text-sm text-secondary">
+          Gesamter Beitrag und aktuelle Pflanzungen im chronologischen Überblick.
         </p>
+      </header>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="rounded-lg border border-field-border bg-hover-surface px-5 py-4">
+          <p class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-muted">Bäume gesamt</p>
+          <p class="m-0 mt-1 text-3xl font-bold text-brand-foreground">
+            {{ loadingImpact ? '–' : (impact?.totalTrees ?? '–') }}
+          </p>
+        </div>
+        <div class="rounded-lg border border-field-border bg-hover-surface px-5 py-4">
+          <p class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-muted">Pflanzungen</p>
+          <p class="m-0 mt-1 text-3xl font-bold text-brand-foreground">
+            {{ loadingImpact ? '–' : (impact?.totalPlantings ?? '–') }}
+          </p>
+        </div>
       </div>
-      <div class="rounded-lg border border-field-border bg-hover-surface px-5 py-4">
-        <p class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-muted">Einträge</p>
-        <p class="m-0 mt-1 text-3xl font-bold text-brand-foreground">
-          {{ loading ? '–' : plantings.length }}
-        </p>
-      </div>
-      <div class="rounded-lg border border-field-border bg-hover-surface px-5 py-4">
-        <p class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-muted">Aktiv</p>
-        <p class="m-0 mt-1 text-lg font-bold text-heading">
-          {{ loading ? 'Wird geladen…' : 'Gemeinsam wachsen' }}
-        </p>
-      </div>
+      <p
+        v-if="impactError"
+        class="mb-0 mt-4 rounded-lg border border-field-border bg-hover-surface px-4 py-3 text-sm text-error-foreground"
+        role="alert"
+      >
+        {{ impactError }}
+      </p>
     </section>
 
     <div
@@ -192,7 +222,7 @@ onMounted(async () => {
           id="planting-search"
           v-model="searchQuery"
           type="search"
-          placeholder="Nach Name oder Nachricht suchen"
+          placeholder="Nach Name, Standort oder Nachricht suchen"
           class="form-input min-h-11 pl-10"
         />
       </div>
@@ -269,23 +299,23 @@ onMounted(async () => {
     </div>
 
     <div
-      v-if="loading"
-      class="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
+      v-if="loadingPlantings"
+      class="grid gap-3"
       aria-label="Pflanzungen werden geladen"
     >
       <div
-        v-for="index in 6"
+        v-for="index in 5"
         :key="index"
-        class="h-64 animate-pulse rounded-lg border border-field-border bg-hover-surface"
+        class="h-24 animate-pulse rounded-lg border border-field-border bg-hover-surface"
       ></div>
     </div>
 
     <div
-      v-else-if="errorMessage"
+      v-else-if="plantingError"
       class="rounded-lg border border-field-border bg-raised p-surface text-error-foreground"
       role="alert"
     >
-      {{ errorMessage }}
+      {{ plantingError }}
     </div>
 
     <div
@@ -295,68 +325,47 @@ onMounted(async () => {
       Keine Pflanzungen gefunden.
     </div>
 
-    <ul v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-live="polite">
+    <ul v-else class="rounded-lg border border-field-border bg-raised" aria-live="polite">
       <li
-        v-for="(planting, index) in filteredPlantings"
+        v-for="planting in filteredPlantings"
         :key="planting.id"
-        class="group flex min-h-64 flex-col rounded-lg border border-field-border bg-raised p-surface shadow-md transition-transform duration-200 hover:-translate-y-1"
+        class="border-b border-field-border px-5 py-4 last:border-b-0"
       >
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex min-w-0 items-center gap-3">
-            <span
-              class="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-field-border bg-hover-surface text-sm font-bold text-brand-foreground"
-              aria-hidden="true"
-            >
-              {{ getInitials(planting) }}
-            </span>
-            <div class="min-w-0">
-              <p
-                class="m-0 truncate text-sm font-bold text-heading"
-                :title="getAccountNames(planting)"
-              >
-                {{ getAccountNames(planting) }}
-              </p>
-              <p class="m-0 mt-1 text-xs text-muted">
-                {{ formatPlantingDate(planting.created_at) }}
-              </p>
-            </div>
-          </div>
-          <span
-            class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-hover-surface text-brand-foreground"
-            aria-hidden="true"
-          >
-            {{ index + 1 }}
+        <div class="flex flex-wrap items-center gap-2 text-sm text-secondary">
+          <span class="font-semibold text-heading">
+            {{ getPublicAccountNames(planting) }}
           </span>
-        </div>
-
-        <div class="mt-6 border-l-3 border-brand-500 pl-4">
-          <p class="m-0 text-[2.25rem] font-bold leading-none text-brand-foreground">
+          <span aria-hidden="true">•</span>
+          <span class="font-semibold text-brand-foreground">
             {{ planting.amount }}
-          </p>
-          <p class="m-0 mt-1 text-sm font-semibold text-heading">
-            {{ planting.amount === 1 ? 'Baum gepflanzt' : 'Bäume gepflanzt' }}
-          </p>
+            {{ planting.amount === 1 ? 'Baum' : 'Bäume' }}
+          </span>
+          <span
+            v-if="formatPlantingDate(planting.created_at)"
+            class="text-muted"
+          >
+            · {{ formatPlantingDate(planting.created_at) }}
+          </span>
         </div>
 
         <p
           v-if="getTreeName(planting) !== 'Baumart unbekannt'"
-          class="m-0 mt-4 text-sm font-semibold text-brand-foreground"
+          class="m-0 mt-2 text-sm font-semibold text-heading"
         >
           {{ getTreeName(planting) }}
         </p>
 
-        <p
-          v-if="planting.location?.name"
-          class="m-0 mt-5 text-xs font-bold uppercase tracking-[0.08em] text-muted"
-        >
-          Standort: {{ planting.location.name }}
-        </p>
-        <blockquote
-          v-if="planting.message"
-          class="mt-auto mb-0 border-t border-field-border pt-4 text-sm leading-[1.55] text-secondary"
-        >
+        <p v-if="planting.message" class="mb-0 mt-2 text-sm leading-[1.55] text-secondary">
           „{{ planting.message }}“
-        </blockquote>
+        </p>
+
+        <RouterLink
+          v-if="hasKnownLocation(planting)"
+          :to="{ name: 'map' }"
+          class="mt-2 inline-flex text-sm font-semibold text-brand-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+        >
+          {{ planting.location.name }}
+        </RouterLink>
       </li>
     </ul>
   </div>
