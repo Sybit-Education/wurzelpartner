@@ -5,11 +5,15 @@ import PartnerMarquee from '@/components/partner/PartnerMarquee.vue'
 import TreeInfoPreview from '@/components/treeinfo/TreeInfoPreview.vue'
 import type { PlantedTree } from '@/models/planted_tree'
 import { TreePlantingService } from '@/services/treePlantingService'
+import { formatPublicUsername } from '@/utils/publicDisplayName'
 
 const treePlantingService = new TreePlantingService()
 const latestPlantings = ref<PlantedTree[]>([])
+const impact = ref({ totalTrees: 0, totalPlantings: 0 })
 const loadingPlantings = ref(true)
+const loadingImpact = ref(true)
 const plantingError = ref('')
+const impactError = ref('')
 
 function formatPlantingDate(value: Date | string): string {
   const date = new Date(value)
@@ -22,36 +26,41 @@ function formatPlantingDate(value: Date | string): string {
   }).format(date)
 }
 
-function getAccountNames(planting: PlantedTree): string {
-  return (
+function getPublicAccountNames(planting: PlantedTree): string {
+  const names =
     planting.users
-      ?.map((user) => user.username)
+      ?.map((user) => formatPublicUsername(user.username))
       .filter(Boolean)
-      .join(', ') || 'Unbekannter Account'
-  )
+      .join(', ') ?? ''
+
+  return names || 'Unbekannter Account'
 }
 
-function getInitials(planting: PlantedTree): string {
-  const names = getAccountNames(planting)
-  if (names === 'Unbekannter Account') return '?'
-
-  return names
-    .split(/[\s,]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((name) => name[0]?.toUpperCase())
-    .join('')
+function hasKnownLocation(planting: PlantedTree): boolean {
+  return Boolean(planting.location?.name?.trim())
 }
 
 onMounted(async () => {
-  try {
-    latestPlantings.value = await treePlantingService.getLatestPlantings(5)
-  } catch (error) {
-    console.error('Fehler beim Laden der neuesten Pflanzungen:', error)
-    plantingError.value = 'Die neuesten Pflanzungen konnten nicht geladen werden.'
-  } finally {
-    loadingPlantings.value = false
+  const [impactResult, latestResult] = await Promise.allSettled([
+    treePlantingService.getPlantingImpact(),
+    treePlantingService.getLatestPlantings(5),
+  ])
+
+  if (impactResult.status === 'fulfilled') {
+    impact.value = impactResult.value
+  } else {
+    console.error('Fehler beim Laden der Pflanzungswirkung:', impactResult.reason)
+    impactError.value = 'Die Gesamtwirkung konnte nicht geladen werden.'
   }
+  loadingImpact.value = false
+
+  if (latestResult.status === 'fulfilled') {
+    latestPlantings.value = latestResult.value
+  } else {
+    console.error('Fehler beim Laden der neuesten Pflanzungen:', latestResult.reason)
+    plantingError.value = 'Die neuesten Pflanzungen konnten nicht geladen werden.'
+  }
+  loadingPlantings.value = false
 })
 </script>
 
@@ -69,144 +78,124 @@ onMounted(async () => {
         Baumarten entdecken
       </RouterLink>
     </div>
+
+    <section
+      class="mt-section-gap rounded-lg border border-field-border bg-raised p-surface"
+      aria-labelledby="planting-impact-heading"
+    >
+      <header
+        class="mb-5 flex flex-col gap-3 border-b border-field-border pb-5 md:flex-row md:items-end md:justify-between"
+      >
+        <div>
+          <h2 id="planting-impact-heading" class="m-0 text-2xl font-semibold text-heading md:text-3xl">
+            Pflanzungswirkung
+          </h2>
+          <p class="mb-0 mt-2 text-sm text-secondary">
+            Neueste Aktivitäten und die gemeinsame Wirkung im Überblick.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <RouterLink
+            :to="{ name: 'map' }"
+            class="nav-action nav-action-secondary inline-flex min-h-11 items-center justify-center px-4 text-sm font-semibold"
+          >
+            Karte ansehen
+          </RouterLink>
+          <RouterLink
+            :to="{ name: 'plantings' }"
+            class="nav-action nav-action-primary inline-flex min-h-11 items-center justify-center px-4 text-sm font-semibold"
+          >
+            Alle Pflanzungen
+          </RouterLink>
+        </div>
+      </header>
+
+      <div class="mb-5 grid gap-3 sm:grid-cols-2">
+        <article class="rounded-lg border border-field-border bg-hover-surface px-4 py-3">
+          <p class="m-0 text-xs font-semibold uppercase tracking-[0.1em] text-muted">Bäume gesamt</p>
+          <p class="m-0 mt-1 text-3xl font-bold text-brand-foreground">
+            {{ loadingImpact ? '–' : impact.totalTrees }}
+          </p>
+        </article>
+        <article class="rounded-lg border border-field-border bg-hover-surface px-4 py-3">
+          <p class="m-0 text-xs font-semibold uppercase tracking-[0.1em] text-muted">Pflanzungen</p>
+          <p class="m-0 mt-1 text-3xl font-bold text-brand-foreground">
+            {{ loadingImpact ? '–' : impact.totalPlantings }}
+          </p>
+        </article>
+      </div>
+
+      <p
+        v-if="impactError"
+        class="mb-4 rounded-lg border border-field-border bg-hover-surface px-4 py-3 text-sm text-error-foreground"
+        role="alert"
+      >
+        {{ impactError }}
+      </p>
+
+      <section aria-label="Neueste Pflanzungsaktivitäten">
+        <h3 class="m-0 text-lg font-semibold text-heading">Neueste Aktivitäten</h3>
+        <div
+          v-if="loadingPlantings"
+          class="mt-4 grid gap-3"
+          aria-label="Pflanzungen werden geladen"
+        >
+          <div
+            v-for="index in 3"
+            :key="index"
+            class="h-20 animate-pulse rounded-lg border border-field-border bg-hover-surface"
+          ></div>
+        </div>
+        <p
+          v-else-if="plantingError"
+          class="mt-4 rounded-lg border border-field-border bg-hover-surface px-4 py-3 text-sm text-error-foreground"
+          role="alert"
+        >
+          {{ plantingError }}
+        </p>
+        <p
+          v-else-if="latestPlantings.length === 0"
+          class="mt-4 rounded-lg border border-dashed border-field-border px-5 py-8 text-center text-muted"
+        >
+          Noch keine Pflanzungen vorhanden.
+        </p>
+        <ul v-else class="mt-4 space-y-3" aria-live="polite">
+          <li
+            v-for="planting in latestPlantings"
+            :key="planting.id"
+            class="rounded-lg border border-field-border bg-hover-surface px-4 py-3"
+          >
+            <div class="flex flex-wrap items-center gap-2 text-sm text-secondary">
+              <span class="font-semibold text-heading">
+                {{ getPublicAccountNames(planting) }}
+              </span>
+              <span aria-hidden="true">•</span>
+              <span class="font-semibold text-brand-foreground">
+                {{ planting.amount }}
+                {{ planting.amount === 1 ? 'Baum' : 'Bäume' }}
+              </span>
+              <span
+                v-if="formatPlantingDate(planting.created_at)"
+                class="text-muted"
+              >
+                · {{ formatPlantingDate(planting.created_at) }}
+              </span>
+            </div>
+            <p v-if="planting.message" class="mb-0 mt-2 text-sm text-secondary">„{{ planting.message }}“</p>
+            <RouterLink
+              v-if="hasKnownLocation(planting)"
+              :to="{ name: 'map' }"
+              class="mt-2 inline-flex text-sm font-semibold text-brand-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+            >
+              {{ planting.location.name }}
+            </RouterLink>
+          </li>
+        </ul>
+      </section>
+    </section>
   </div>
 
   <TreeInfoPreview />
-
-  <section
-    class="mb-section-gap overflow-hidden rounded-lg border border-field-border bg-hover-surface px-5 py-7 sm:px-7 md:px-9 md:py-9"
-    aria-labelledby="latest-plantings-heading"
-  >
-    <header class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <p
-          class="mb-2 mt-0 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-brand-foreground"
-        >
-          <span class="h-px w-8 bg-brand-500" aria-hidden="true"></span>
-          Aktuell gepflanzt
-        </p>
-        <h2
-          id="latest-plantings-heading"
-          class="m-0 text-3xl font-semibold text-heading sm:text-4xl"
-        >
-          Neuste Pflanzungen
-        </h2>
-      </div>
-      <RouterLink
-        v-if="!loadingPlantings"
-        :to="{ name: 'plantings' }"
-        class="group inline-flex min-h-11 items-center gap-2 self-start rounded-lg border border-field-border bg-raised px-4 py-2 text-sm font-bold text-brand-foreground no-underline transition-colors hover:bg-hover-surface"
-      >
-        Alle Pflanzungen
-        <svg
-          class="h-4 w-4 transition-transform group-hover:translate-x-1"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          aria-hidden="true"
-        >
-          <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </RouterLink>
-    </header>
-
-    <div
-      v-if="loadingPlantings"
-      class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-      aria-label="Pflanzungen werden geladen"
-    >
-      <div
-        v-for="index in 3"
-        :key="index"
-        class="h-52 animate-pulse rounded-lg border border-field-border bg-raised"
-      ></div>
-    </div>
-
-    <div
-      v-else-if="plantingError"
-      class="rounded-lg border border-field-border bg-raised p-surface text-secondary"
-      role="alert"
-    >
-      {{ plantingError }}
-    </div>
-
-    <div
-      v-else-if="latestPlantings.length === 0"
-      class="rounded-lg border border-dashed border-field-border px-5 py-10 text-center text-muted"
-    >
-      Noch keine Pflanzungen vorhanden.
-    </div>
-
-    <ul v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
-      <li
-        v-for="(planting, index) in latestPlantings"
-        :key="planting.id"
-        class="group relative flex min-h-52 flex-col overflow-hidden rounded-lg border border-field-border bg-raised p-surface shadow-md transition-transform duration-200 hover:-translate-y-1"
-        :class="{ 'lg:col-span-1': true }"
-      >
-        <div
-          class="absolute inset-y-0 left-0 w-1 bg-brand-500 opacity-70 transition-opacity group-hover:opacity-100"
-          aria-hidden="true"
-        ></div>
-
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex min-w-0 items-center gap-3">
-            <span
-              class="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-field-border bg-hover-surface text-sm font-bold text-brand-foreground"
-              aria-hidden="true"
-            >
-              {{ getInitials(planting) }}
-            </span>
-            <div class="min-w-0">
-              <p
-                class="m-0 truncate text-sm font-bold text-heading"
-                :title="getAccountNames(planting)"
-              >
-                {{ getAccountNames(planting) }}
-              </p>
-              <p v-if="formatPlantingDate(planting.created_at)" class="m-0 mt-1 text-xs text-muted">
-                {{ formatPlantingDate(planting.created_at) }}
-              </p>
-            </div>
-          </div>
-          <span
-            class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-500 text-white"
-            :aria-label="`${planting.amount} gepflanzte ${planting.amount === 1 ? 'Baum' : 'Bäume'}`"
-          >
-            <svg
-              class="h-5 w-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 22V10" />
-              <path d="M12 16C8.5 16 5 13.5 5 9.5 8.5 9.5 12 12 12 16Z" />
-              <path d="M12 12.5C12 8.5 15 5.5 19 5.5c0 4.5-3 7-7 7Z" />
-            </svg>
-          </span>
-        </div>
-
-        <div class="mt-6">
-          <p class="m-0 text-[1.7rem] font-bold leading-none text-brand-foreground">
-            {{ planting.amount }}
-          </p>
-          <p class="m-0 mt-1 text-sm font-semibold text-heading">
-            {{ planting.amount === 1 ? 'Baum gepflanzt' : 'Bäume gepflanzt' }}
-          </p>
-        </div>
-
-        <p v-if="planting.message" class="mt-auto mb-0 pt-5 text-sm leading-[1.5] text-secondary">
-          „{{ planting.message }}“
-        </p>
-        <span class="sr-only">Pflanzung {{ index + 1 }}</span>
-      </li>
-    </ul>
-  </section>
 
   <div class="flex items-center justify-between gap-4">
     <div>
