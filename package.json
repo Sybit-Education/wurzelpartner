@@ -60,7 +60,7 @@
     "jsdom": "^31.2.0",
     "npm-run-all2": "^9.1.0",
     "oxlint": "~1.97.0",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "prettier": "3.10.2",
     "sass-embedded": "^1.109.0",
     "tailwindcss": "^4.3.3",
