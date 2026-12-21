@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { LocationService } from '@/services/locationService'
+import { TreePlantingService } from '@/services/treePlantingService'
 import type { Location } from '@/models/location'
+import { isPlantingPlaceAvailable } from '@/utils/locationAvailability'
 
 const locationService = new LocationService()
+const treePlantingService = new TreePlantingService()
 const locations = ref<Location[]>([])
 const isLoading = ref(true)
 const errorMessage = ref<string | null>(null)
@@ -74,7 +77,10 @@ async function loadLocations() {
       }
     }
 
-    locations.value = loadedLocations
+    const plantedLocationIds = await treePlantingService.getPlantedLocationIds()
+    locations.value = loadedLocations.filter((location) =>
+      isPlantingPlaceAvailable(location, plantedLocationIds),
+    )
   } catch (error) {
     console.error('Fehler beim Laden der Pflanzorte:', error)
     errorMessage.value =
