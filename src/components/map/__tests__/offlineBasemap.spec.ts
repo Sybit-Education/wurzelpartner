@@ -42,7 +42,7 @@ describe('installOfflineBasemap', () => {
     })
   })
 
-  it('registers and activates the local German OSM basemap', () => {
+  it('registers and activates the local Protomaps basemap', () => {
     const map = {
       addLayer: vi.fn(),
       removeLayer: vi.fn(),
@@ -60,9 +60,9 @@ describe('installOfflineBasemap', () => {
       lang: 'de',
       maxDataZoom: 15,
       attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        '<a href="https://protomaps.com">Protomaps</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>',
     })
-    expect(control.addBaseLayer).toHaveBeenCalledWith(offlineLayer, 'OpenStreetMap (offline)')
+    expect(control.addBaseLayer).toHaveBeenCalledWith(offlineLayer, 'Protomaps')
     expect(map.addLayer).toHaveBeenCalledWith(offlineLayer)
   })
 
