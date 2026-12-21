@@ -135,13 +135,17 @@ onMounted(() => {
           </p>
         </div>
       </div>
-      <div class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800 dark:bg-green-900/40 dark:text-green-100">
+      <div
+        class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800 dark:bg-green-900/40 dark:text-green-100"
+      >
         Gesichert mit CSRF-Token & JWT
       </div>
     </header>
 
     <div class="grid gap-6 lg:grid-cols-2">
-      <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+      <div
+        class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800"
+      >
         <div class="mb-4">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Profilangaben</h2>
           <p class="text-sm text-gray-500 dark:text-gray-300">
@@ -215,7 +219,9 @@ onMounted(() => {
         </form>
       </div>
 
-      <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+      <div
+        class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800"
+      >
         <div class="mb-4">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Passwort ändern</h2>
           <p class="text-sm text-gray-500 dark:text-gray-300">
@@ -275,11 +281,7 @@ onMounted(() => {
                     stroke-linejoin="round"
                     d="M3.98 8.223A10.477 10.477 0 0 0 1.458 12C2.732 16.057 6.523 19 11 19c1.53 0 2.978-.306 4.287-.86m3.733-2.513A10.45 10.45 0 0 0 20.543 12 10.45 10.45 0 0 0 18.7 8.387M9.88 9.88A3 3 0 0 0 12 15a3 3 0 0 0 2.12-.879"
                   />
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="m3 3 18 18"
-                  />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m3 3 18 18" />
                 </svg>
               </button>
             </div>
@@ -337,11 +339,7 @@ onMounted(() => {
                       stroke-linejoin="round"
                       d="M3.98 8.223A10.477 10.477 0 0 0 1.458 12C2.732 16.057 6.523 19 11 19c1.53 0 2.978-.306 4.287-.86m3.733-2.513A10.45 10.45 0 0 0 20.543 12 10.45 10.45 0 0 0 18.7 8.387M9.88 9.88A3 3 0 0 0 12 15a3 3 0 0 0 2.12-.879"
                     />
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="m3 3 18 18"
-                    />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m3 3 18 18" />
                   </svg>
                 </button>
               </div>
@@ -397,11 +395,7 @@ onMounted(() => {
                       stroke-linejoin="round"
                       d="M3.98 8.223A10.477 10.477 0 0 0 1.458 12C2.732 16.057 6.523 19 11 19c1.53 0 2.978-.306 4.287-.86m3.733-2.513A10.45 10.45 0 0 0 20.543 12 10.45 10.45 0 0 0 18.7 8.387M9.88 9.88A3 3 0 0 0 12 15a3 3 0 0 0 2.12-.879"
                     />
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="m3 3 18 18"
-                    />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m3 3 18 18" />
                   </svg>
                 </button>
               </div>
