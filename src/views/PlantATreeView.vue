@@ -7,6 +7,7 @@ import { TreeInfoService } from '@/services/treeInfoService'
 import { TreePlantingService } from '@/services/treePlantingService'
 import type { PlantedTree } from '@/models/planted_tree'
 import { useAuthStore } from '@/stores/authStore'
+import { isPlantingPlaceAvailable } from '@/utils/locationAvailability'
 
 const treeInfoService = new TreeInfoService()
 const trees = ref<TreeInfo[]>([])
@@ -44,8 +45,13 @@ async function loadLocation() {
     const offset = (currentPage.value - 1) * pageSize.value
 
     // Lade Bäume mit Paginierung über den TreeInfoService
-    const response = await locationService.getAllLocations(pageSize.value, offset)
-    locations.value = response.list
+    const [response, plantedLocationIds] = await Promise.all([
+      locationService.getAllLocations(pageSize.value, offset),
+      treePlantingService.getPlantedLocationIds(),
+    ])
+    locations.value = response.list.filter((location) =>
+      isPlantingPlaceAvailable(location, plantedLocationIds),
+    )
     totalLocations.value = response.pageInfo.totalRows
     totalPages.value = Math.ceil(totalLocations.value / pageSize.value)
   } catch (err) {
@@ -131,7 +137,13 @@ async function createTree() {
 
       // Verknüpfe mit Location
       if (selectedLocation.value && selectedLocation.value.id) {
-        await treePlantingService.linkLocation(recordId, selectedLocation.value.id)
+        const locationLinked = await treePlantingService.linkLocation(
+          recordId,
+          selectedLocation.value.id,
+        )
+        if (!locationLinked) {
+          throw new Error('Der Standort konnte nicht zugeordnet werden.')
+        }
       }
 
       // Verknüpfe mit TreeInfo
@@ -147,6 +159,7 @@ async function createTree() {
       amount.value = 1
       // Option: neu laden der Liste
       await loadTrees()
+      await loadLocation()
     } else {
       error.value = 'Beim Speichern ist ein Fehler aufgetreten.'
     }

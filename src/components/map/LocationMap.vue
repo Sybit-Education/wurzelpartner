@@ -54,38 +54,42 @@
               </div>
             </div>
 
-            <label class="block space-y-1 text-sm">
-              <span class="font-medium">Baumart</span>
-              <select v-model="selectedTreeName" class="form-input">
-                <option v-for="tree in treeDonationOptions" :key="tree.name" :value="tree.name">
-                  {{ tree.name }} · {{ tree.price }} €
-                </option>
-              </select>
-            </label>
+            <template v-if="isPlantingPlaceAvailable(location, plantedLocationIds)">
+              <label class="block space-y-1 text-sm">
+                <span class="font-medium">Baumart</span>
+                <select v-model="selectedTreeName" class="form-input">
+                  <option v-for="tree in treeDonationOptions" :key="tree.name" :value="tree.name">
+                    {{ tree.name }} · {{ tree.price }} €
+                  </option>
+                </select>
+              </label>
 
-            <label class="block space-y-1 text-sm">
-              <span class="font-medium">Anzahl der Bäume</span>
-              <input
-                v-model.number="quantity"
-                class="form-input"
-                type="number"
-                min="1"
-                max="10000"
-                step="1"
-                inputmode="numeric"
-              />
-            </label>
+              <label class="block space-y-1 text-sm">
+                <span class="font-medium">Anzahl der Bäume</span>
+                <input
+                  v-model.number="quantity"
+                  class="form-input"
+                  type="number"
+                  min="1"
+                  max="10000"
+                  step="1"
+                  inputmode="numeric"
+                />
+              </label>
 
-            <RouterLink
-              v-if="isQuantityValid"
-              :to="getDonationLink"
-              class="nav-action nav-action-primary inline-flex px-3 py-2 text-sm font-medium"
-            >
-              {{ quantity }} {{ quantity === 1 ? 'Baum' : 'Bäume' }} {{ selectedTreeName }} spenden
-            </RouterLink>
-            <p v-else class="text-sm text-error-foreground" role="alert">
-              Bitte eine Anzahl von 1 bis 10000 Bäumen auswählen.
-            </p>
+              <RouterLink
+                v-if="isQuantityValid"
+                :to="getDonationLink"
+                class="nav-action nav-action-primary inline-flex px-3 py-2 text-sm font-medium"
+              >
+                {{ quantity }} {{ quantity === 1 ? 'Baum' : 'Bäume' }}
+                {{ selectedTreeName }} spenden
+              </RouterLink>
+              <p v-else class="text-sm text-error-foreground" role="alert">
+                Bitte eine Anzahl von 1 bis 10000 Bäumen auswählen.
+              </p>
+            </template>
+            <p v-else class="text-sm text-secondary">Dieser Standort ist bereits bepflanzt.</p>
           </div>
         </l-popup>
       </l-marker>
@@ -192,6 +196,7 @@ let removeOfflineBasemap: (() => void) | null = null
 const locationService = new LocationService()
 const treePlantingService = new TreePlantingService()
 const locations = ref<Location[]>([])
+const plantedLocationIds = ref<ReadonlySet<string>>(new Set())
 const locationsLoaded = ref(false)
 const hasFittedLocations = ref(false)
 const isLoadingLocations = ref(false)
