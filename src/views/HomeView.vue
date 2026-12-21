@@ -114,10 +114,15 @@ onMounted(() => {
       </RouterLink>
     </div>
 
-    <section
-      class="mt-section-gap rounded-lg border border-field-border bg-raised p-surface"
-      aria-labelledby="planting-impact-heading"
-    >
+  </div>
+
+  <TreeInfoPreview />
+
+  <section
+    class="page-section pt-0"
+    aria-labelledby="planting-impact-heading"
+  >
+    <div class="rounded-lg border border-field-border bg-raised p-surface">
       <header
         class="mb-5 flex flex-col gap-3 border-b border-field-border pb-5 md:flex-row md:items-end md:justify-between"
       >
@@ -209,17 +214,16 @@ onMounted(() => {
                 {{ planting.amount }}
                 {{ planting.amount === 1 ? 'Baum' : 'Bäume' }}
               </span>
-              <span
-                v-if="formatPlantingDate(planting.created_at)"
-                class="text-muted"
-              >
+              <span v-if="formatPlantingDate(planting.created_at)" class="text-muted">
                 · {{ formatPlantingDate(planting.created_at) }}
               </span>
             </div>
             <p v-if="getTreeNames(planting)" class="m-0 mt-2 text-sm font-semibold text-heading">
               {{ getTreeNames(planting) }}
             </p>
-            <p v-if="planting.message" class="mb-0 mt-2 text-sm text-secondary">„{{ planting.message }}“</p>
+            <p v-if="planting.message" class="mb-0 mt-2 text-sm text-secondary">
+              „{{ planting.message }}“
+            </p>
             <RouterLink
               v-if="hasKnownLocation(planting)"
               :to="{ name: 'map' }"
@@ -230,10 +234,9 @@ onMounted(() => {
           </li>
         </ul>
       </section>
-    </section>
-  </div>
+    </div>
+  </section>
 
-  <TreeInfoPreview />
   <div class="flex items-center justify-between gap-4">
     <div>
       <p class="text-sm uppercase tracking-[0.25em]">Gemeinsam mit</p>
