@@ -1,6 +1,6 @@
-import { NocoDBService } from './nocodbService'
 import type { UserInfo } from '@/models/userInfo'
 import { hashPassword, verifyPassword } from '@/utils/passwordUtils'
+import { NocoDBService } from './nocodbService'
 
 /**
  * Service für den Zugriff auf die User Tabelle
@@ -176,11 +176,6 @@ export class UserInfoService {
       sanitized as UserInfo,
     )
     return updatedUser || null
-  }
-
-  private removeUndefined<T extends Record<string, unknown>>(data: T): T {
-    const entries = Object.entries(data).filter(([, value]) => value !== undefined)
-    return Object.fromEntries(entries) as T
   }
 
   private pickAllowedFields<T, K extends keyof T>(
