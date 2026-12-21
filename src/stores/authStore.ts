@@ -27,7 +27,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
     localStorage.setItem(USER_KEY, JSON.stringify(safeUserData))
   }
-  
+
   // State
   const accessToken = ref<string | null>(localStorage.getItem(TOKEN_KEY))
   const refreshToken = ref<string | null>(localStorage.getItem(REFRESH_TOKEN_KEY))
@@ -71,7 +71,7 @@ export const useAuthStore = defineStore('auth', () => {
       refreshToken.value = tokens.refreshToken
       csrfToken.value = tokens.csrfToken
       persistUser(loggedInUser)
-      
+
       user.value = loggedInUser
 
       // CSRF-Token im localStorage speichern
@@ -105,7 +105,7 @@ export const useAuthStore = defineStore('auth', () => {
     refreshToken.value = null
     csrfToken.value = null
     persistUser(null)
-    
+
     user.value = null
 
     // Aus dem localStorage entfernen
@@ -199,7 +199,7 @@ export const useAuthStore = defineStore('auth', () => {
 
     return await userService.changePassword(user.value.id, currentPassword, newPassword)
   }
-  
+
   return {
     accessToken,
     csrfToken,
@@ -214,6 +214,6 @@ export const useAuthStore = defineStore('auth', () => {
     checkAndRefreshToken,
     refreshUser,
     updateProfile,
-    changePassword
+    changePassword,
   }
 })
