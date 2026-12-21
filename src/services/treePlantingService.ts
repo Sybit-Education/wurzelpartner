@@ -30,6 +30,26 @@ export class TreePlantingService {
     return response.list
   }
 
+  async getPlantingImpact(): Promise<{ totalTrees: number; totalPlantings: number }> {
+    const limit = 100
+    let offset = 0
+    let totalTrees = 0
+    let totalPlantings = 0
+
+    while (true) {
+      const response = await this.nocoDBService.getRecords<Pick<PlantedTree, 'amount'>>(
+        this.tableName,
+        { fields: 'Amount', limit, offset },
+      )
+      totalPlantings = response.pageInfo.totalRows
+      totalTrees += response.list.reduce((sum, planting) => sum + (Number(planting.amount) || 0), 0)
+      if (response.pageInfo.isLastPage || response.list.length === 0) break
+      offset += response.list.length
+    }
+
+    return { totalTrees, totalPlantings }
+  }
+
   /**
    * Pflanzt einen neuen Baum (oder mehrere), indem ein neuer Eintrag in der Planted_Trees Tabelle erstellt wird
    * @param treeData Daten des zu pflanzenden Baums
