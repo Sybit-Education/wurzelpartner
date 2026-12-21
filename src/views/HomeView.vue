@@ -46,6 +46,23 @@ function getInitials(planting: PlantedTree): string {
 onMounted(async () => {
   try {
     latestPlantings.value = await treePlantingService.getLatestPlantings(5)
+    if (latestPlantings.value.length === 0) {
+      latestPlantings.value = [
+        {
+          id: 'demo-planting',
+          users: [
+            {
+              id: 'demo-user',
+              username: 'Demo-Nutzer',
+              email: '',
+              password: '',
+            },
+          ],
+          amount: 1,
+          created_at: new Date(),
+        },
+      ]
+    }
   } catch (error) {
     console.error('Fehler beim Laden der neuesten Pflanzungen:', error)
     plantingError.value = 'Die neuesten Pflanzungen konnten nicht geladen werden.'
@@ -164,6 +181,12 @@ onMounted(async () => {
                 :title="getAccountNames(planting)"
               >
                 {{ getAccountNames(planting) }}
+                <span
+                  v-if="planting.id === 'demo-planting'"
+                  class="ml-2 rounded-full bg-hover-surface px-2 py-1 text-xs font-medium text-brand-foreground"
+                >
+                  Beispiel
+                </span>
               </p>
               <p v-if="formatPlantingDate(planting.created_at)" class="m-0 mt-1 text-xs text-muted">
                 {{ formatPlantingDate(planting.created_at) }}

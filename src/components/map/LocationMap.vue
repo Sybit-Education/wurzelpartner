@@ -48,9 +48,10 @@
           <div class="min-w-60 space-y-3 text-heading">
             <div>
               <h3 class="font-bold">{{ location.name }}</h3>
-              <p class="mt-1 text-sm text-secondary">
-                Koordinaten: {{ formatCoordinates(location.geoLocation) }}
-              </p>
+              <div class="mt-1 space-y-0.5 text-sm text-secondary">
+                <p>Breitengrad: {{ formatLatitudeCoordinates(location.geoLocation) }}</p>
+                <p>Längengrad: {{ formatLongitudeCoordinates(location.geoLocation) }}</p>
+              </div>
             </div>
 
             <label class="block space-y-1 text-sm">
@@ -108,7 +109,13 @@
 <script setup lang="ts">
 import { computed, ref, watch, onBeforeMount, shallowRef, onBeforeUnmount, onMounted } from 'vue'
 
-import { latLngBounds, type Control, type Map as LeafletMap, type PointTuple } from 'leaflet'
+import {
+  latLngBounds,
+  type Control,
+  type LatLng,
+  type Map as LeafletMap,
+  type PointTuple,
+} from 'leaflet'
 import {
   LMap,
   LControlLayers,
@@ -119,11 +126,13 @@ import {
   LGeoJson,
 } from '@vue-leaflet/vue-leaflet'
 import { LocationService } from '@/services/locationService'
+import { TreePlantingService } from '@/services/treePlantingService'
 import { installOfflineBasemap } from './offlineBasemap'
 import { getLocationBounds } from './locationBounds'
 import type { Location } from '@/models/location'
 import { FwbSpinner } from 'flowbite-vue'
 import { treeDonationOptions } from '@/utils/donation'
+import { formatLatitude, formatLongitude, parseCoordinates } from '@/utils/coordinates'
 
 const zoom = ref(12.5)
 // Define a center point for the map (important to prevent the error)
@@ -181,6 +190,7 @@ let removeOfflineBasemap: (() => void) | null = null
 
 // Standorte
 const locationService = new LocationService()
+const treePlantingService = new TreePlantingService()
 const locations = ref<Location[]>([])
 const locationsLoaded = ref(false)
 const hasFittedLocations = ref(false)
@@ -204,16 +214,62 @@ const getDonationLink = computed(() => ({
   },
 }))
 
-const formatCoordinates = (geoLocation: string) => {
-  const [latitude, longitude] = geoLocation.split(';')
-  const parsedLatitude = Number(latitude)
-  const parsedLongitude = Number(longitude)
+const formatLatitudeCoordinates = (geoLocation: string) => {
+  const coordinates = parseCoordinates(geoLocation)
+  return coordinates ? formatLatitude(coordinates.latitude) : geoLocation
+}
 
-  if (!Number.isFinite(parsedLatitude) || !Number.isFinite(parsedLongitude)) {
-    return geoLocation
+const formatLongitudeCoordinates = (geoLocation: string) => {
+  const coordinates = parseCoordinates(geoLocation)
+  return coordinates ? formatLongitude(coordinates.longitude) : geoLocation
+}
+
+const getPlantingLocations = (location: Location | Location[] | undefined): Location[] => {
+  if (Array.isArray(location)) {
+    return location
+  }
+  return location ? [location] : []
+}
+
+const mergeLocations = (baseLocations: Location[], plantingLocations: Location[]): Location[] => {
+  const mergedLocations = new Map<string, Location>()
+
+  for (const location of [...baseLocations, ...plantingLocations]) {
+    if (typeof location.geoLocation !== 'string') {
+      continue
+    }
+
+    const coordinateParts = location.geoLocation.split(';')
+    if (coordinateParts.length !== 2 || coordinateParts.some((part) => !part.trim())) {
+      continue
+    }
+
+    const [latitude, longitude] = coordinateParts.map(Number)
+    if (
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      longitude < -180 ||
+      longitude > 180
+    ) {
+      continue
+    }
+
+    const key =
+      location.id !== undefined && location.id !== null
+        ? `id:${String(location.id)}`
+        : `coordinates:${latitude};${longitude}`
+
+    if (!mergedLocations.has(key)) {
+      mergedLocations.set(key, {
+        ...location,
+        latLang: { lat: latitude, lng: longitude } as LatLng,
+      })
+    }
   }
 
-  return `${parsedLatitude.toFixed(6)}, ${parsedLongitude.toFixed(6)}`
+  return [...mergedLocations.values()]
 }
 
 // Lade Radolfzell GeoJSON
@@ -245,26 +301,17 @@ const loadLocations = async () => {
       }
     }
 
-    locations.value = loadedLocations.filter((location) => {
-      if (typeof location.geoLocation !== 'string') {
-        return false
-      }
-
-      const coordinateParts = location.geoLocation.split(';')
-      if (coordinateParts.length !== 2 || coordinateParts.some((part) => !part.trim())) {
-        return false
-      }
-
-      const [latitude, longitude] = coordinateParts.map(Number)
-      return (
-        Number.isFinite(latitude) &&
-        Number.isFinite(longitude) &&
-        latitude >= -90 &&
-        latitude <= 90 &&
-        longitude >= -180 &&
-        longitude <= 180
+    let plantingLocations: Location[] = []
+    try {
+      const latestPlantings = await treePlantingService.getLatestPlantings(100)
+      plantingLocations = latestPlantings.flatMap((planting) =>
+        getPlantingLocations(planting.location),
       )
-    })
+    } catch (error) {
+      console.error('Fehler beim Laden der Pflanzungsstandorte:', error)
+    }
+
+    locations.value = mergeLocations(loadedLocations, plantingLocations)
     locationsLoaded.value = true
     fitLocationBounds()
   } catch (error) {

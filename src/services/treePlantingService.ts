@@ -23,7 +23,7 @@ export class TreePlantingService {
    */
   async getLatestPlantings(limit = 5): Promise<PlantedTree[]> {
     const response = await this.nocoDBService.getRecords<PlantedTree>(this.tableName, {
-      fields: 'Id, Amount, Message, created_time, User, TreeInfo',
+      fields: 'Id, Amount, Message, created_time, User, TreeInfo, Location',
       sort: '-created_time',
       limit,
     })

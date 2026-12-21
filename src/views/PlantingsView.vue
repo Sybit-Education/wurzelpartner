@@ -59,6 +59,16 @@ function getTreeName(planting: PlantedTree): string {
   return treeInfo?.name || 'Baumart unbekannt'
 }
 
+function getLocationNames(planting: PlantedTree): string {
+  if (Array.isArray(planting.location)) {
+    return planting.location
+      .map((location) => location.name)
+      .filter(Boolean)
+      .join(', ')
+  }
+  return planting.location?.name || ''
+}
+
 function getPlantingDateValue(value: Date | string): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
@@ -78,7 +88,12 @@ const filteredPlantings = computed(() => {
     const plantingDate = getPlantingDateValue(planting.created_at)
     const matchesSearch =
       !query ||
-      [getAccountNames(planting), planting.message, planting.location?.name, getTreeName(planting)]
+      [
+        getAccountNames(planting),
+        planting.message,
+        getLocationNames(planting),
+        getTreeName(planting),
+      ]
         .filter(Boolean)
         .some((value) => value?.toLocaleLowerCase('de-DE').includes(query))
     const matchesStartDate = !startDate.value || plantingDate >= startDate.value
@@ -346,10 +361,10 @@ onMounted(async () => {
         </p>
 
         <p
-          v-if="planting.location?.name"
+          v-if="getLocationNames(planting)"
           class="m-0 mt-5 text-xs font-bold uppercase tracking-[0.08em] text-muted"
         >
-          Standort: {{ planting.location.name }}
+          Standort: {{ getLocationNames(planting) }}
         </p>
         <blockquote
           v-if="planting.message"
