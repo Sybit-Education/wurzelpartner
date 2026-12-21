@@ -113,21 +113,20 @@ onMounted(() => {
         Baumarten entdecken
       </RouterLink>
     </div>
-
   </div>
 
   <TreeInfoPreview />
 
-  <section
-    class="page-section pt-0"
-    aria-labelledby="planting-impact-heading"
-  >
+  <section class="page-section pt-0" aria-labelledby="planting-impact-heading">
     <div class="rounded-lg border border-field-border bg-raised p-surface">
       <header
         class="mb-5 flex flex-col gap-3 border-b border-field-border pb-5 md:flex-row md:items-end md:justify-between"
       >
         <div>
-          <h2 id="planting-impact-heading" class="m-0 text-2xl font-semibold text-heading md:text-3xl">
+          <h2
+            id="planting-impact-heading"
+            class="m-0 text-2xl font-semibold text-heading md:text-3xl"
+          >
             Pflanzungswirkung
           </h2>
           <p class="mb-0 mt-2 text-sm text-secondary">
@@ -152,7 +151,9 @@ onMounted(() => {
 
       <div class="mb-5 grid gap-3 sm:grid-cols-2">
         <article class="rounded-lg border border-field-border bg-hover-surface px-4 py-3">
-          <p class="m-0 text-xs font-semibold uppercase tracking-[0.1em] text-muted">Bäume gesamt</p>
+          <p class="m-0 text-xs font-semibold uppercase tracking-[0.1em] text-muted">
+            Bäume gesamt
+          </p>
           <p class="m-0 mt-1 text-3xl font-bold text-brand-foreground">
             {{ loadingImpact ? '–' : (impact?.totalTrees ?? '–') }}
           </p>

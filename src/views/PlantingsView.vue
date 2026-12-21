@@ -179,9 +179,7 @@ onMounted(async () => {
         Zurück zur Startseite
       </RouterLink>
 
-      <h1 class="m-0 text-3xl font-bold text-heading sm:text-4xl">
-        Pflanzungen
-      </h1>
+      <h1 class="m-0 text-3xl font-bold text-heading sm:text-4xl">Pflanzungen</h1>
       <p class="mb-0 mt-4 max-w-2xl text-base leading-relaxed text-secondary">
         Entdecke die gemeinsame Wirkung aller Pflanzungen und die neuesten Einträge aus der
         Community.
@@ -193,7 +191,10 @@ onMounted(async () => {
       aria-labelledby="planting-impact-heading"
     >
       <header class="mb-5 border-b border-field-border pb-5">
-        <h2 id="planting-impact-heading" class="m-0 text-2xl font-semibold text-heading md:text-3xl">
+        <h2
+          id="planting-impact-heading"
+          class="m-0 text-2xl font-semibold text-heading md:text-3xl"
+        >
           Pflanzungswirkung
         </h2>
         <p class="mb-0 mt-2 text-sm text-secondary">
@@ -320,11 +321,7 @@ onMounted(async () => {
       </button>
     </div>
 
-    <div
-      v-if="loadingPlantings"
-      class="grid gap-3"
-      aria-label="Pflanzungen werden geladen"
-    >
+    <div v-if="loadingPlantings" class="grid gap-3" aria-label="Pflanzungen werden geladen">
       <div
         v-for="index in 5"
         :key="index"
@@ -362,10 +359,7 @@ onMounted(async () => {
             {{ planting.amount }}
             {{ planting.amount === 1 ? 'Baum' : 'Bäume' }}
           </span>
-          <span
-            v-if="formatPlantingDate(planting.created_at)"
-            class="text-muted"
-          >
+          <span v-if="formatPlantingDate(planting.created_at)" class="text-muted">
             · {{ formatPlantingDate(planting.created_at) }}
           </span>
         </div>
