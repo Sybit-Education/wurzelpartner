@@ -34,7 +34,7 @@
     "pinia": "^4.1.1",
     "protomaps-leaflet": "^5.1.0",
     "vue": "^3.5.48",
-    "vue-router": "^5.7.5"
+    "vue-router": "^5.7.6"
   },
   "devDependencies": {
     "@prettier/plugin-oxc": "^0.2.5",
@@ -68,6 +68,6 @@
     "vite": "^8.4.4",
     "vite-plugin-vue-devtools": "^8.2.1",
     "vitest": "^5.1.2",
-    "vue-tsc": "^3.4.3"
+    "vue-tsc": "^3.4.4"
   }
 }
