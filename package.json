@@ -62,7 +62,7 @@
     "oxlint": "~1.98.0",
     "postcss": "^8.5.35",
     "prettier": "3.10.3",
-    "sass-embedded": "^1.109.0",
+    "sass-embedded": "^2.3.0",
     "tailwindcss": "^4.3.3",
     "typescript": "~5.9.0",
     "vite": "^8.4.4",
